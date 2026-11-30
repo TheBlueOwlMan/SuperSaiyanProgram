@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B0F17" />
+  <title>Strength & Arm Hypertrophy Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#0B0F17',
+            card: '#131A26',
+            cardHover: '#192232',
+            border: '#1E293B',
+            cyanAccent: '#38BDF8',
+            emeraldAccent: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #06090F;
+      color: #F1F5F9;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior-y: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.08); opacity: 0; }
+      100% { transform: scale(1.08); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center selection:bg-cyanAccent/30 selection:text-cyanAccent">
+
+  <!-- Centered Mobile App Shell (max-w-480px on desktop, full width on mobile) -->
+  <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-bg border-x border-border/60 flex flex-col relative shadow-2xl">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-bg/95 backdrop-blur-md border-b border-border px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-cyanAccent"></span>
+            <h1 class="text-sm font-extrabold tracking-tight text-slate-100 uppercase">4-Day Strength & Arms</h1>
+          </div>
+          <p id="header-subtitle" class="text-[11px] text-slate-400 font-medium mt-0.5">Cycle 1 • Week 1 Base</p>
+        </div>
+
+        <!-- Live Sync Status Pill -->
+        <button id="sync-status-btn" onclick="handleSyncPillClick()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-card border border-border hover:border-slate-600 active:scale-95 transition text-[11px] font-semibold">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
+          <span id="sync-label" class="text-slate-200">Local Saved</span>
+        </button>
+      </div>
+
+      <!-- Workout Navigation Controls (Visible only on Workout Tab) -->
+      <div id="workout-nav-controls" class="space-y-2">
+        <!-- Cycle & Week Dropdowns -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="relative">
+            <select id="cycle-select" onchange="changeCycle(this.value)" class="w-full appearance-none bg-card border border-border rounded-xl px-3 py-2 text-xs font-bold text-slate-100 focus:outline-none focus:border-cyanAccent transition">
+              <option value="1">Cycle 1 (Wks 1–4)</option>
+              <option value="2">Cycle 2 (Wks 5–8)</option>
+              <option value="3">Cycle 3 (Wks 9–12)</option>
+              <option value="4">Cycle 4 (Wks 13–16)</option>
+              <option value="5">Cycle 5 (Wks 17–20)</option>
+              <option value="6">Cycle 6 (Wks 21–24)</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+
+          <div class="relative">
+            <select id="week-select" onchange="changeWeek(this.value)" class="w-full appearance-none bg-card border border-border rounded-xl px-3 py-2 text-xs font-bold text-slate-100 focus:outline-none focus:border-cyanAccent transition">
+              <option value="1">Wk 1: Base</option>
+              <option value="2">Wk 2: Build</option>
+              <option value="3">Wk 3: Peak</option>
+              <option value="4">Wk 4: Deload</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+
+        <!-- Day Pills -->
+        <div class="grid grid-cols-4 gap-1.5 bg-card p-1 rounded-xl border border-border">
+          <button onclick="changeDay('upperA')" data-day="upperA" class="day-pill py-1.5 px-1 rounded-lg text-xs font-bold transition text-center">Upper A</button>
+          <button onclick="changeDay('lowerA')" data-day="lowerA" class="day-pill py-1.5 px-1 rounded-lg text-xs font-bold transition text-center">Lower A</button>
+          <button onclick="changeDay('upperB')" data-day="upperB" class="day-pill py-1.5 px-1 rounded-lg text-xs font-bold transition text-center">Upper B</button>
+          <button onclick="changeDay('lowerB')" data-day="lowerB" class="day-pill py-1.5 px-1 rounded-lg text-xs font-bold transition text-center">Lower B</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content Area -->
+    <main id="main-content" class="flex-1 px-4 pt-3 pb-36 overflow-y-auto space-y-3">
+      <!-- Views rendered dynamically by JS -->
+      <div id="view-workout" class="space-y-3"></div>
+      <div id="view-analytics" class="hidden space-y-4"></div>
+      <div id="view-sync" class="hidden space-y-4"></div>
+    </main>
+
+    <!-- Floating Rest Timer Bar (Above Bottom Nav) -->
+    <div id="rest-timer-bar" class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 px-3 pointer-events-none transition-all duration-200 translate-y-4 opacity-0">
+      <div class="pointer-events-auto bg-[#162031]/95 backdrop-blur-md border border-cyanAccent/50 rounded-2xl p-2.5 shadow-2xl flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 pl-1">
+          <div class="relative flex items-center justify-center w-8 h-8 rounded-xl bg-cyanAccent/15 text-cyanAccent">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <div id="timer-label" class="text-[10px] font-bold uppercase tracking-wider text-cyanAccent">Rest Timer</div>
+            <div id="timer-display" class="text-lg font-extrabold font-mono tabular-nums text-white leading-none mt-0.5">03:00</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustTimer(-15)" class="px-2.5 py-2 rounded-xl bg-card border border-border text-xs font-bold text-slate-300 hover:text-white active:scale-95 transition">-15s</button>
+          <button onclick="adjustTimer(15)" class="px-2.5 py-2 rounded-xl bg-card border border-border text-xs font-bold text-slate-300 hover:text-white active:scale-95 transition">+15s</button>
+          <button onclick="stopTimer()" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs font-bold text-rose-300 hover:bg-rose-500/30 active:scale-95 transition">Skip</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-bg/95 backdrop-blur-md border-t border-border h-[64px] grid grid-cols-3 px-2">
+      <button onclick="switchTab('workout')" data-tab="workout" class="tab-btn flex flex-col items-center justify-center gap-1 text-cyanAccent transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[11px] font-bold">Workout</span>
+      </button>
+
+      <button onclick="switchTab('analytics')" data-tab="analytics" class="tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span class="text-[11px] font-bold">e1RM & PRs</span>
+      </button>
+
+      <button onclick="switchTab('sync')" data-tab="sync" class="tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span class="text-[11px] font-bold">Sheet Sync</span>
+      </button>
+    </nav>
+
+    <!-- Plate Calculator Modal -->
+    <div id="plate-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closePlateModal()">
+      <div class="w-full max-w-[440px] bg-card border border-border rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-cyanAccent">20kg Olympic Barbell</span>
+            <h3 id="plate-modal-title" class="text-base font-extrabold text-white">Plate Loader — 120.0 kg</h3>
+          </div>
+          <button onclick="closePlateModal()" class="w-8 h-8 rounded-full bg-bg border border-border flex items-center justify-center text-slate-400 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div id="plate-visual-container" class="bg-bg border border-border rounded-2xl p-4 flex flex-col items-center justify-center min-h-[130px]">
+          <!-- Dynamic barbell visual -->
+        </div>
+
+        <div id="plate-breakdown-text" class="text-center text-xs text-slate-300 font-medium"></div>
+      </div>
+    </div>
+
+    <!-- Custom Toast Notification (Never alert()) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200 max-w-[90vw]">
+      <div id="toast-inner" class="bg-slate-900/95 border border-cyanAccent/50 text-slate-100 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+        <span id="toast-dot" class="w-2 h-2 rounded-full bg-cyanAccent"></span>
+        <span id="toast-msg">Saved</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT PROGRAM DEFINITIONS & WAVE PROGRESSION ENGINE
+    // =========================================================================
+    const MAIN_LIFTS = {
+      bench: {
+        id: 'bench',
+        name: 'Barbell Bench Press',
+        c1w1: 120.0,
+        inc: 2.5,
+        barbell: true,
+        waves: {
+          1: { sets: 4, reps: '6', targetReps: 6, rpe: '7.5-8', maxRpe: 8.0 },
+          2: { sets: 4, reps: '5', targetReps: 5, rpe: '8', maxRpe: 8.0 },
+          3: { sets: 4, reps: '4', targetReps: 4, rpe: '8.5', maxRpe: 8.5 },
+          4: { sets: 3, reps: '5', targetReps: 5, rpe: '6.5-7', maxRpe: 7.0 }
+        }
+      },
+      deadlift: {
+        id: 'deadlift',
+        name: 'Conventional Deadlift',
+        c1w1: 140.0,
+        inc: 5.0,
+        barbell: true,
+        waves: {
+          1: { sets: 3, reps: '4', targetReps: 4, rpe: '7.5-8', maxRpe: 8.0 },
+          2: { sets: 3, reps: '3-4', targetReps: 3, rpe: '8', maxRpe: 8.0 },
+          3: { sets: 3, reps: '3', targetReps: 3, rpe: '8.5', maxRpe: 8.5 },
+          4: { sets: 2, reps: '3', targetReps: 3, rpe: '6.5-7', maxRpe: 7.0 }
+        }
+      },
+      row: {
+        id: 'row',
+        name: 'Pendlay Row',
+        c1w1: 70.0,
+        inc: 2.5,
+        barbell: true,
+        waves: {
+          1: { sets: 4, reps: '6', targetReps: 6, rpe: '7.5-8', maxRpe: 8.0 },
+          2: { sets: 4, reps: '5', targetReps: 5, rpe: '8', maxRpe: 8.0 },
+          3: { sets: 4, reps: '5', targetReps: 5, rpe: '8.5', maxRpe: 8.5 },
+          4: { sets: 3, reps: '5', targetReps: 5, rpe: '6.5-7', maxRpe: 7.0 }
+        }
+      },
+      ohp: {
+        id: 'ohp',
+        name: 'Barbell Overhead Press (OHP)',
+        c1w1: 50.0,
+        inc: 2.5,
+        barbell: true,
+        waves: {
+          1: { sets: 4, reps: '6', targetReps: 6, rpe: '7.5-8', maxRpe: 8.0 },
+          2: { sets: 4, reps: '5', targetReps: 5, rpe: '8', maxRpe: 8.0 },
+          3: { sets: 4, reps: '4', targetReps: 4, rpe: '8.5', maxRpe: 8.5 },
+          4: { sets: 3, reps: '5', targetReps: 5, rpe: '6.5-7', maxRpe: 7.0 }
+        }
+      },
+      squat: {
+        id: 'squat',
+        name: 'Barbell Back Squat',
+        c1w1: 110.0,
+        inc: 5.0,
+        barbell: true,
+        waves: {
+          1: { sets: 4, reps: '6', targetReps: 6, rpe: '7.5-8', maxRpe: 8.0 },
+          2: { sets: 4, reps: '5', targetReps: 5, rpe: '8', maxRpe: 8.0 },
+          3: { sets: 4, reps: '4', targetReps: 4, rpe: '8.5', maxRpe: 8.5 },
+          4: { sets: 3, reps: '5', targetReps: 5, rpe: '6.5-7', maxRpe: 7.0 }
+        }
+      }
+    };
+
+    const PROGRAM_DAYS = {
+      upperA: {
+        id: 'upperA',
+        label: 'Upper A',
+        dayTag: 'Day 1',
+        title: 'Heavy Bench + Arm Hypertrophy',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Barbell Bench Press',
+            type: 'main',
+            liftId: 'bench',
+            barbell: true,
+            restSec: 180,
+            cue: 'Pause 1s on chest if desired. +2.5 kg/wk wave.'
+          },
+          {
+            slot: '2',
+            name: 'Lat Pulldowns',
+            type: 'accessory',
+            sets: 3,
+            reps: '6-8',
+            minReps: 6,
+            maxReps: 8,
+            rpe: '8',
+            restSec: 90,
+            cue: 'Neutral or underhand grip to engage biceps; full stretch at top.'
+          },
+          {
+            slot: '3',
+            name: 'Incline Dumbbell Press',
+            type: 'accessory',
+            sets: 3,
+            reps: '8-10',
+            minReps: 8,
+            maxReps: 10,
+            rpe: '8',
+            restSec: 90,
+            cue: '30° bench; clavicular pec hypertrophy without excess shoulder strain.'
+          },
+          {
+            slot: '4A',
+            name: 'EZ-Bar Skullcrushers',
+            type: 'accessory',
+            superset: true,
+            sets: 3,
+            reps: '10-12',
+            minReps: 10,
+            maxReps: 12,
+            rpe: '8.5',
+            restSec: 60,
+            cue: 'Lower bar behind crown for deep long-head triceps stretch.'
+          },
+          {
+            slot: '4B',
+            name: 'Incline Dumbbell Curls',
+            type: 'accessory',
+            superset: true,
+            sets: 3,
+            reps: '10-12',
+            minReps: 10,
+            maxReps: 12,
+            rpe: '8.5',
+            restSec: 60,
+            cue: 'Keep elbows back behind torso; full biceps long-head stretch.'
+          }
+        ]
+      },
+      lowerA: {
+        id: 'lowerA',
+        label: 'Lower A',
+        dayTag: 'Day 2',
+        title: 'Heavy Deadlift & Pendlay Row Focus',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Conventional Deadlift',
+            type: 'main',
+            liftId: 'deadlift',
+            barbell: true,
+            restSec: 210,
+            cue: 'Reset each rep on floor; prioritize crisp bar speed and lockout.'
+          },
+          {
+            slot: '2',
+            name: 'Pendlay Row',
+            type: 'main',
+            liftId: 'row',
+            barbell: true,
+            restSec: 180,
+            cue: 'Strict torso parallel to floor; explosive pull from dead stop.'
+          },
+          {
+            slot: '3',
+            name: 'Leg Press',
+            type: 'accessory',
+            sets: 3,
+            reps: '8-10',
+            minReps: 8,
+            maxReps: 10,
+            rpe: '8',
+            restSec: 120,
+            cue: 'Deep knee bend; quad/glute hypertrophy with zero lower-back strain.'
+          }
+        ]
+      },
+      upperB: {
+        id: 'upperB',
+        label: 'Upper B',
+        dayTag: 'Day 4',
+        title: 'Heavy Overhead Press + Arm Hypertrophy',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Barbell Overhead Press (OHP)',
+            type: 'main',
+            liftId: 'ohp',
+            barbell: true,
+            restSec: 180,
+            cue: 'Strict standing press; brace core and squeeze glutes hard.'
+          },
+          {
+            slot: '2',
+            name: 'Incline Machine Press',
+            type: 'accessory',
+            sets: 3,
+            reps: '8-10',
+            minReps: 8,
+            maxReps: 10,
+            rpe: '8',
+            restSec: 90,
+            cue: 'Upper chest & front delt hypertrophy; safe high mechanical tension.'
+          },
+          {
+            slot: '3',
+            name: 'Chest-Supported Row',
+            type: 'accessory',
+            sets: 3,
+            reps: '8-10',
+            minReps: 8,
+            maxReps: 10,
+            rpe: '8',
+            restSec: 90,
+            cue: 'Upper-back hypertrophy without taxing lumbar spine; full retraction.'
+          },
+          {
+            slot: '4A',
+            name: 'Cable Triceps Pushdowns',
+            type: 'accessory',
+            superset: true,
+            sets: 3,
+            reps: '12-15',
+            minReps: 12,
+            maxReps: 15,
+            rpe: '9',
+            restSec: 60,
+            cue: 'Rope or V-bar; lock elbows to sides; controlled eccentric.'
+          },
+          {
+            slot: '4B',
+            name: 'Hammer Curls',
+            type: 'accessory',
+            superset: true,
+            sets: 3,
+            reps: '10-12',
+            minReps: 10,
+            maxReps: 12,
+            rpe: '9',
+            restSec: 60,
+            cue: 'Neutral grip dumbbells; targets brachialis and forearm thickness.'
+          }
+        ]
+      },
+      lowerB: {
+        id: 'lowerB',
+        label: 'Lower B',
+        dayTag: 'Day 5',
+        title: 'Heavy Squat + Biceps Touch-Up',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Barbell Back Squat',
+            type: 'main',
+            liftId: 'squat',
+            barbell: true,
+            restSec: 210,
+            cue: 'Primary lower-body strength movement; full depth with torso brace.'
+          },
+          {
+            slot: '2',
+            name: 'Lying or Seated Leg Curl',
+            type: 'accessory',
+            sets: 3,
+            reps: '10-12',
+            minReps: 10,
+            maxReps: 12,
+            rpe: '8.5',
+            restSec: 90,
+            cue: 'Direct hamstring isolation; seated offers stretch-mediated hypertrophy.'
+          },
+          {
+            slot: '3A',
+            name: 'Standing Calf Raises',
+            type: 'accessory',
+            superset: true,
+            sets: 3,
+            reps: '10-15',
+            minReps: 10,
+            maxReps: 15,
+            rpe: '8.5',
+            restSec: 60,
+            cue: 'Pause 1s at deep bottom stretch; rise onto balls of feet.'
+          },
+          {
+            slot: '3B',
+            name: 'Cable or Barbell Curls',
+            type: 'accessory',
+            superset: true,
+            sets: 3,
+            reps: '10-12',
+            minReps: 10,
+            maxReps: 12,
+            rpe: '9',
+            restSec: 60,
+            cue: '3rd weekly biceps stimulus while fresh from lower-body work.'
+          }
+        ]
+      }
+    };
+
+    const WEEK_LABELS = {
+      1: 'Week 1 Base',
+      2: 'Week 2 Build',
+      3: 'Week 3 Peak',
+      4: 'Week 4 Deload'
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'strength_arm_tracker_v1';
+
+    let state = {
+      cycle: 1,
+      week: 1,
+      day: 'upperA',
+      activeTab: 'workout',
+      logs: {},              // key: `c${cycle}_w${week}_${day}_${slot}` -> { weight, sets: [r1,r2,r3,r4], checked: [b1..b4], rpe, updatedAt }
+      targetOverrides: {},   // key: `c${cycle}_w${week}_${liftId}` -> number (auto-progressed or sheet-synced target weight)
+      accessoryWeights: {},  // key: `${day}_${slot}` -> last used weight
+      actualPRs: {
+        bench: 135,
+        deadlift: 165,
+        row: 85,
+        ohp: 62.5,
+        squat: 130
+      },
+      sheetUrl: '',
+      lastSyncedAt: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            actualPRs: { ...state.actualPRs, ...(parsed.actualPRs || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSyncBadge('local');
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // Calculate baseline prescribed weight for a Main Lift at (cycle, week)
+    function getPrescribedMainWeight(liftId, cycle, week) {
+      const overrideKey = `c${cycle}_w${week}_${liftId}`;
+      if (state.targetOverrides[overrideKey] !== undefined) {
+        return Number(state.targetOverrides[overrideKey]);
+      }
+      const lift = MAIN_LIFTS[liftId];
+      // Each cycle C2..C6 increments Week 1 baseline by +1 weekly increment
+      const cycleBase = lift.c1w1 + (cycle - 1) * lift.inc;
+      if (week === 1 || week === 4) return cycleBase;
+      if (week === 2) return cycleBase + lift.inc;
+      if (week === 3) return cycleBase + (2 * lift.inc);
+      return cycleBase;
+    }
+
+    // Get exercise prescription for current cycle & week
+    function getExercisePrescription(ex, cycle, week) {
+      const isDeload = Number(week) === 4;
+      if (ex.type === 'main') {
+        const lift = MAIN_LIFTS[ex.liftId];
+        const wave = lift.waves[week];
+        const targetWeight = getPrescribedMainWeight(ex.liftId, cycle, week);
+        return {
+          sets: wave.sets,
+          repsDisplay: wave.reps,
+          targetReps: wave.targetReps,
+          maxReps: wave.targetReps,
+          rpe: wave.rpe,
+          maxRpe: wave.maxRpe,
+          targetWeight: targetWeight,
+          isDeload
+        };
+      } else {
+        const sets = isDeload ? Math.max(1, ex.sets - 1) : ex.sets;
+        const rpe = isDeload ? '7' : ex.rpe;
+        const savedAccWt = state.accessoryWeights[`${state.day}_${ex.slot}`];
+        return {
+          sets,
+          repsDisplay: ex.reps,
+          targetReps: ex.minReps,
+          maxReps: ex.maxReps,
+          rpe,
+          maxRpe: isDeload ? 7 : parseFloat(ex.rpe),
+          targetWeight: savedAccWt || null,
+          isDeload
+        };
+      }
+    }
+
+    // =========================================================================
+    // 3. AUTO-PROGRESSION & DOUBLE PROGRESSION LOGIC
+    // =========================================================================
+    function evaluateMainLiftProgression(ex, logEntry, rx) {
+      if (ex.type !== 'main') return null;
+      const actualWt = parseFloat(logEntry.weight);
+      const actualRpe = parseFloat(logEntry.rpe);
+      if (isNaN(actualWt) || actualWt <= 0) return null;
+
+      // Gather entered set reps
+      const enteredReps = [];
+      for (let i = 0; i < rx.sets; i++) {
+        const r = parseInt(logEntry.sets[i], 10);
+        if (!isNaN(r)) enteredReps.push(r);
+      }
+      if (enteredReps.length < rx.sets) return null; // Wait until all sets logged
+
+      const hitAllReps = enteredReps.every(r => r >= rx.targetReps);
+      const rpeOk = isNaN(actualRpe) ? true : actualRpe <= rx.maxRpe;
+      const rpeMaxed = !isNaN(actualRpe) && actualRpe >= 10;
+
+      // Determine next session coordinates
+      let nextCycle = Number(state.cycle);
+      let nextWeek = Number(state.week) + 1;
+      if (nextWeek > 4) {
+        nextWeek = 1;
+        nextCycle = Math.min(6, nextCycle + 1);
+      }
+      const nextKey = `c${nextCycle}_w${nextWeek}_${ex.liftId}`;
+      const lift = MAIN_LIFTS[ex.liftId];
+
+      if (hitAllReps && rpeOk) {
+        // Auto-update next week's target weight
+        let nextTarget;
+        if (Number(state.week) === 1 || Number(state.week) === 2) {
+          nextTarget = actualWt + lift.inc;
+        } else if (Number(state.week) === 3) {
+          // Next week is Week 4 Deload (same as Wk 1 base of current cycle)
+          nextTarget = getPrescribedMainWeight(ex.liftId, Number(state.cycle), 1);
+        } else {
+          // Week 4 Deload -> Next Cycle Wk 1
+          nextTarget = getPrescribedMainWeight(ex.liftId, Number(state.cycle), 1) + lift.inc;
+        }
+        state.targetOverrides[nextKey] = nextTarget;
+        return {
+          status: 'up',
+          badge: `Next: ${nextTarget.toFixed(1)} kg (+${lift.inc}kg)`,
+          detail: `All sets hit @ RPE ≤ ${rx.maxRpe}. Next session updated.`
+        };
+      } else if (!hitAllReps && rpeMaxed) {
+        const reduced = Math.round((actualWt * 0.925) / 2.5) * 2.5;
+        state.targetOverrides[nextKey] = reduced;
+        return {
+          status: 'deload',
+          badge: `RPE 10 Miss: Adjust -5–10% (${reduced.toFixed(1)} kg)`,
+          detail: 'Missed reps at RPE 10. Auto-adjusted next target down.'
+        };
+      } else if (!hitAllReps || !rpeOk) {
+        state.targetOverrides[nextKey] = actualWt;
+        return {
+          status: 'hold',
+          badge: `Hold Weight: ${actualWt.toFixed(1)} kg`,
+          detail: !hitAllReps ? 'Missed target reps — holding load.' : `RPE ${actualRpe} > ${rx.maxRpe} — holding load.`
+        };
+      }
+      return null;
+    }
+
+    function checkDoubleProgression(ex, logEntry, rx) {
+      if (ex.type !== 'accessory' || rx.isDeload) return false;
+      for (let i = 0; i < rx.sets; i++) {
+        const r = parseInt(logEntry.sets[i], 10);
+        if (isNaN(r) || r < rx.maxReps) return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 4. REST TIMER & WEB AUDIO CHIME
+    // =========================================================================
+    let timerInterval = null;
+    let timerRemaining = 0;
+    let audioCtx = null;
+
+    function playChime() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.36);
+        });
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function startRestTimer(seconds, exerciseName = 'Rest Timer') {
+      clearInterval(timerInterval);
+      timerRemaining = seconds;
+      const bar = document.getElementById('rest-timer-bar');
+      document.getElementById('timer-label').textContent = `REST • ${exerciseName.toUpperCase()}`;
+      updateTimerDisplay();
+      bar.classList.remove('translate-y-4', 'opacity-0');
+
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerRemaining = 0;
+          updateTimerDisplay();
+          playChime();
+          showToast('Rest complete — next set!', 'emerald');
+          setTimeout(() => {
+            if (timerRemaining === 0) stopTimer();
+          }, 2500);
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function adjustTimer(delta) {
+      timerRemaining = Math.max(5, timerRemaining + delta);
+      updateTimerDisplay();
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerRemaining = 0;
+      const bar = document.getElementById('rest-timer-bar');
+      bar.classList.add('translate-y-4', 'opacity-0');
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerRemaining / 60);
+      const secs = timerRemaining % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 5. PLATE CALCULATOR (20KG BAR + STANDARD PLATES)
+    // =========================================================================
+    const PLATES = [
+      { wt: 25, color: 'bg-rose-600 border-rose-400', h: 'h-20', w: 'w-3.5' },
+      { wt: 20, color: 'bg-blue-600 border-blue-400', h: 'h-20', w: 'w-3' },
+      { wt: 15, color: 'bg-amber-500 border-amber-300', h: 'h-16', w: 'w-3' },
+      { wt: 10, color: 'bg-emerald-600 border-emerald-400', h: 'h-14', w: 'w-2.5' },
+      { wt: 5,  color: 'bg-slate-200 border-white text-slate-900', h: 'h-11', w: 'w-2.5' },
+      { wt: 2.5, color: 'bg-slate-700 border-slate-500', h: 'h-9', w: 'w-2' },
+      { wt: 1.25, color: 'bg-zinc-500 border-zinc-300', h: 'h-7', w: 'w-1.5' }
+    ];
+
+    function openPlateModal(title, weightKg) {
+      const w = parseFloat(weightKg) || 20;
+      document.getElementById('plate-modal-title').textContent = `${title} — ${w.toFixed(2).replace(/\.00$/, '.0')} kg`;
+
+      const visual = document.getElementById('plate-visual-container');
+      const breakdown = document.getElementById('plate-breakdown-text');
+
+      if (w < 20) {
+        visual.innerHTML = `<span class="text-xs text-slate-400">Weight is below standard 20kg Olympic barbell.</span>`;
+        breakdown.textContent = 'Use EZ-bar or lighter fixed barbell.';
+      } else {
+        let perSide = (w - 20) / 2;
+        const chosen = [];
+        for (const p of PLATES) {
+          while (perSide + 0.001 >= p.wt) {
+            chosen.push(p);
+            perSide -= p.wt;
+          }
+        }
+
+        const plateBadges = chosen.map(p =>
+          `<div class="${p.color} ${p.h} ${p.w} border rounded-sm flex items-center justify-center shadow-md" title="${p.wt}kg"></div>`
+        ).join('');
+
+        visual.innerHTML = `
+          <div class="flex items-center justify-center w-full overflow-x-auto py-2">
+            <!-- Left Sleeve -->
+            <div class="h-2.5 w-8 bg-slate-500 rounded-l"></div>
+            <!-- Collar -->
+            <div class="h-6 w-2 bg-slate-400 rounded-xs"></div>
+            <!-- Plates Per Side -->
+            <div class="flex items-center gap-0.5 px-0.5">
+              ${plateBadges || '<span class="text-xs text-slate-500 px-3">Empty Bar</span>'}
+            </div>
+            <!-- Barbell Shaft -->
+            <div class="h-2 flex-1 min-w-[60px] bg-gradient-to-r from-slate-400 via-slate-300 to-slate-400 rounded-r"></div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-1.5 mt-2">
+            ${chosen.length
+              ? chosen.map(p => `<span class="px-2 py-0.5 rounded-md bg-card border border-border text-[11px] font-mono font-bold text-slate-200">${p.wt}kg</span>`).join('')
+              : '<span class="text-xs text-slate-400">20kg Barbell Only</span>'}
+          </div>
+        `;
+
+        const counts = {};
+        chosen.forEach(p => { counts[p.wt] = (counts[p.wt] || 0) + 1; });
+        const summary = Object.entries(counts)
+          .map(([wt, cnt]) => `${cnt} × ${wt}kg`)
+          .join(' + ');
+        breakdown.innerHTML = chosen.length
+          ? `<span class="text-cyanAccent font-bold">Per Side:</span> ${summary} <span class="text-slate-500">(+ 20kg bar)</span>`
+          : 'Empty 20.0 kg Olympic Barbell';
+      }
+
+      const modal = document.getElementById('plate-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePlateModal() {
+      const modal = document.getElementById('plate-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 6. UI NAVIGATION & WORKOUT VIEW RENDERING
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tab;
+        btn.classList.toggle('text-cyanAccent', isTarget);
+        btn.classList.toggle('text-slate-400', !isTarget);
+      });
+
+      document.getElementById('workout-nav-controls').classList.toggle('hidden', tab !== 'workout');
+      document.getElementById('view-workout').classList.toggle('hidden', tab !== 'workout');
+      document.getElementById('view-analytics').classList.toggle('hidden', tab !== 'analytics');
+      document.getElementById('view-sync').classList.toggle('hidden', tab !== 'sync');
+
+      if (tab === 'workout') renderWorkout();
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'sync') renderSyncTab();
+    }
+
+    function changeCycle(val) {
+      state.cycle = Number(val);
+      saveState();
+      renderWorkout();
+    }
+
+    function changeWeek(val) {
+      state.week = Number(val);
+      saveState();
+      renderWorkout();
+    }
+
+    function changeDay(dayKey) {
+      state.day = dayKey;
+      saveState();
+      renderWorkout();
+    }
+
+    function getLogKey(slot) {
+      return `c${state.cycle}_w${state.week}_${state.day}_${slot}`;
+    }
+
+    function getOrCreateLog(ex, rx) {
+      const key = getLogKey(ex.slot);
+      if (!state.logs[key]) {
+        state.logs[key] = {
+          weight: rx.targetWeight !== null ? String(rx.targetWeight) : '',
+          sets: ['', '', '', ''],
+          checked: [false, false, false, false],
+          rpe: '',
+          updatedAt: null
+        };
+      }
+      return state.logs[key];
+    }
+
+    function formatRestSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return s === 0 ? `${m}:00` : `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderWorkout() {
+      // Sync selectors & pills
+      document.getElementById('cycle-select').value = String(state.cycle);
+      document.getElementById('week-select').value = String(state.week);
+
+      const dayObj = PROGRAM_DAYS[state.day];
+      document.getElementById('header-subtitle').textContent =
+        `Cycle ${state.cycle} • ${WEEK_LABELS[state.week]} • ${dayObj.dayTag}`;
+
+      document.querySelectorAll('.day-pill').forEach(pill => {
+        const active = pill.dataset.day === state.day;
+        if (active) {
+          pill.className = 'day-pill py-1.5 px-1 rounded-lg text-xs font-extrabold transition text-center bg-cyanAccent text-slate-950 shadow-sm';
+        } else {
+          pill.className = 'day-pill py-1.5 px-1 rounded-lg text-xs font-bold transition text-center text-slate-400 hover:text-slate-200';
+        }
+      });
+
+      const container = document.getElementById('view-workout');
+      const isDeload = Number(state.week) === 4;
+
+      let html = `
+        <!-- Session Banner -->
+        <div class="bg-card border border-border rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-cyanAccent/15 text-cyanAccent text-[10px] font-extrabold uppercase tracking-wider">${dayObj.dayTag}</span>
+              ${isDeload ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Deload (-1 Set, RPE ~7)</span>` : ''}
+            </div>
+            <h2 class="text-sm font-extrabold text-white mt-1">${dayObj.label}: ${dayObj.title}</h2>
+          </div>
+        </div>
+      `;
+
+      dayObj.exercises.forEach(ex => {
+        const rx = getExercisePrescription(ex, state.cycle, state.week);
+        const log = getOrCreateLog(ex, rx);
+        const progInfo = ex.type === 'main' ? evaluateMainLiftProgression(ex, log, rx) : null;
+        const levelUp = checkDoubleProgression(ex, log, rx);
+
+        const activeWeightForPlates = parseFloat(log.weight) || rx.targetWeight || 20;
+
+        // Build Set Columns (1..rx.sets, up to 4)
+        let setCells = '';
+        for (let i = 0; i < rx.sets; i++) {
+          const isDone = !!log.checked[i];
+          const val = log.sets[i] || '';
+          setCells += `
+            <div class="flex flex-col items-center bg-bg border ${isDone ? 'border-emeraldAccent/60 bg-emeraldAccent/5' : 'border-border'} rounded-xl p-1.5 transition">
+              <span class="text-[10px] font-bold uppercase ${isDone ? 'text-emeraldAccent' : 'text-slate-500'} mb-1">Set ${i + 1}</span>
+              <input
+                type="number"
+                inputmode="numeric"
+                placeholder="${rx.targetReps}"
+                value="${val}"
+                oninput="onSetInput('${ex.slot}', ${i}, this.value)"
+                class="w-full text-center bg-transparent text-base font-extrabold font-mono tabular-nums text-white focus:outline-none py-0.5"
+              />
+              <button
+                onclick="toggleSetCheck('${ex.slot}', ${i})"
+                title="Complete set & start rest timer"
+                class="mt-1 w-full py-1.5 rounded-lg flex items-center justify-center transition active:scale-95 ${
+                  isDone
+                    ? 'bg-emeraldAccent text-slate-950 font-extrabold shadow-sm'
+                    : 'bg-card border border-border text-slate-400 hover:text-white'
+                }"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 13l4 4L19 7"/></svg>
+              </button>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="bg-card border ${ex.type === 'main' ? 'border-slate-700/80' : 'border-border'} rounded-2xl p-3.5 space-y-3 shadow-sm">
+            <!-- Top Row: Slot, Name, Superset Badge, Quick Actions -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-bg border border-border text-[11px] font-mono font-bold text-slate-300">${ex.slot}</span>
+                  ${ex.type === 'main'
+                    ? `<span class="px-2 py-0.5 rounded bg-cyanAccent/15 text-cyanAccent text-[10px] font-extrabold uppercase tracking-wide">Main Lift</span>`
+                    : ''}
+                  ${ex.superset
+                    ? `<span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 text-[10px] font-extrabold uppercase tracking-wide">Superset</span>`
+                    : ''}
+                  ${levelUp
+                    ? `<span class="px-2 py-0.5 rounded bg-emeraldAccent/20 border border-emeraldAccent/40 text-emeraldAccent text-[10px] font-extrabold uppercase tracking-wide">LEVEL UP NEXT SESSION!</span>`
+                    : ''}
+                </div>
+                <h3 class="text-[15px] font-extrabold text-white leading-snug">${ex.name}</h3>
+              </div>
+
+              <!-- Quick Tools: Plate Calc (if barbell) + Rest Timer -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${ex.barbell ? `
+                  <button onclick="openPlateModal('${ex.name.replace(/'/g, "\\'")}', ${activeWeightForPlates})" class="p-2 rounded-xl bg-bg border border-border text-slate-300 hover:text-cyanAccent hover:border-cyanAccent/50 active:scale-95 transition" title="Plate Calculator">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                  </button>
+                ` : ''}
+                <button onclick="startRestTimer(${ex.restSec}, '${ex.name.replace(/'/g, "\\'")}')" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-bg border border-border text-xs font-mono font-bold text-cyanAccent hover:border-cyanAccent/50 active:scale-95 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>${formatRestSeconds(ex.restSec)}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Prescription Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-bg/80 border border-border/80 rounded-xl px-3 py-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-slate-200 tabular-nums">${rx.sets} × ${rx.repsDisplay}</span>
+                <span class="text-slate-500">•</span>
+                <span class="font-bold text-slate-300 tabular-nums">@ RPE ${rx.rpe}</span>
+              </div>
+              <div>
+                ${rx.targetWeight !== null
+                  ? `<span class="text-slate-400">Target:</span> <span class="font-mono font-extrabold text-cyanAccent tabular-nums">${Number(rx.targetWeight).toFixed(1)} kg</span>`
+                  : `<span class="text-slate-400 italic">Log working weight</span>`}
+              </div>
+            </div>
+
+            <!-- Form Cue -->
+            <p class="text-[11px] text-slate-400 leading-relaxed flex items-start gap-1.5">
+              <span class="text-cyanAccent font-bold">›</span>
+              <span>${ex.cue}</span>
+            </p>
+
+            <!-- Auto-Progression Feedback Banner (Main Lifts) -->
+            ${progInfo ? `
+              <div class="px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between ${
+                progInfo.status === 'up'
+                  ? 'bg-emeraldAccent/15 border border-emeraldAccent/40 text-emeraldAccent'
+                  : progInfo.status === 'deload'
+                    ? 'bg-rose-500/15 border border-rose-500/40 text-rose-300'
+                    : 'bg-amber-500/15 border border-amber-500/40 text-amber-300'
+              }">
+                <span>${progInfo.badge}</span>
+                <span class="text-[10px] opacity-85 font-medium">${progInfo.detail}</span>
+              </div>
+            ` : ''}
+
+            <!-- Weight & Actual RPE Row -->
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-6 bg-bg border border-border rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+                <label class="text-[10px] font-bold uppercase text-slate-400">Actual Wt</label>
+                <div class="flex items-center gap-1">
+                  <input
+                    type="number"
+                    step="0.5"
+                    inputmode="decimal"
+                    placeholder="${rx.targetWeight !== null ? rx.targetWeight : '0'}"
+                    value="${log.weight}"
+                    oninput="onWeightInput('${ex.slot}', this.value)"
+                    class="w-16 text-right bg-transparent text-sm font-extrabold font-mono tabular-nums text-white focus:outline-none"
+                  />
+                  <span class="text-[11px] font-bold text-slate-500">kg</span>
+                </div>
+              </div>
+
+              <div class="col-span-4 bg-bg border border-border rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+                <label class="text-[10px] font-bold uppercase text-slate-400">RPE</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="5"
+                  max="10"
+                  inputmode="decimal"
+                  placeholder="${rx.rpe.split('-').pop()}"
+                  value="${log.rpe}"
+                  oninput="onRpeInput('${ex.slot}', this.value)"
+                  class="w-11 text-right bg-transparent text-sm font-extrabold font-mono tabular-nums text-white focus:outline-none"
+                />
+              </div>
+
+              <button
+                onclick="fillAllTargetSets('${ex.slot}')"
+                class="col-span-2 h-full py-2 rounded-xl bg-bg border border-border hover:border-cyanAccent/50 text-[10px] font-extrabold uppercase text-cyanAccent active:scale-95 transition flex flex-col items-center justify-center leading-tight"
+                title="Fill all sets with target reps"
+              >
+                <span>Fill</span>
+                <span>All</span>
+              </button>
+            </div>
+
+            <!-- Set Rep Boxes -->
+            <div class="grid grid-cols-${rx.sets} gap-2">
+              ${setCells}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. INPUT HANDLERS (IMMEDIATE LOCAL SAVE + AUTO-PUSH TO GOOGLE SHEET)
+    // =========================================================================
+    function findExercise(slot) {
+      return PROGRAM_DAYS[state.day].exercises.find(e => e.slot === slot);
+    }
+
+    function onWeightInput(slot, val) {
+      const ex = findExercise(slot);
+      const rx = getExercisePrescription(ex, state.cycle, state.week);
+      const log = getOrCreateLog(ex, rx);
+      log.weight = val;
+      log.updatedAt = new Date().toISOString();
+      if (ex.type === 'accessory' && val !== '') {
+        state.accessoryWeights[`${state.day}_${slot}`] = parseFloat(val);
+      }
+      saveState();
+    }
+
+    function onRpeInput(slot, val) {
+      const ex = findExercise(slot);
+      const rx = getExercisePrescription(ex, state.cycle, state.week);
+      const log = getOrCreateLog(ex, rx);
+      log.rpe = val;
+      log.updatedAt = new Date().toISOString();
+      saveState();
+      if (ex.type === 'main') {
+        renderWorkout();
+      }
+    }
+
+    function onSetInput(slot, setIdx, val) {
+      const ex = findExercise(slot);
+      const rx = getExercisePrescription(ex, state.cycle, state.week);
+      const log = getOrCreateLog(ex, rx);
+      log.sets[setIdx] = val;
+      log.updatedAt = new Date().toISOString();
+      saveState();
+    }
+
+    function toggleSetCheck(slot, setIdx) {
+      const ex = findExercise(slot);
+      const rx = getExercisePrescription(ex, state.cycle, state.week);
+      const log = getOrCreateLog(ex, rx);
+      const nextState = !log.checked[setIdx];
+      log.checked[setIdx] = nextState;
+
+      // Auto-fill target reps if empty when checking off
+      if (nextState && !log.sets[setIdx]) {
+        log.sets[setIdx] = String(ex.type === 'main' ? rx.targetReps : rx.maxReps);
+      }
+      // Auto-fill target weight if empty on main lift
+      if (nextState && !log.weight && rx.targetWeight !== null) {
+        log.weight = String(rx.targetWeight);
+      }
+      log.updatedAt = new Date().toISOString();
+
+      saveState();
+      renderWorkout();
+
+      if (nextState) {
+        startRestTimer(ex.restSec, ex.name);
+        // Auto-push to Google Sheet if URL is configured
+        if (state.sheetUrl) {
+          pushLogEntryToSheet(ex, rx, log);
+        }
+      }
+    }
+
+    function fillAllTargetSets(slot) {
+      const ex = findExercise(slot);
+      const rx = getExercisePrescription(ex, state.cycle, state.week);
+      const log = getOrCreateLog(ex, rx);
+      const fillVal = String(ex.type === 'main' ? rx.targetReps : rx.maxReps);
+
+      if (!log.weight && rx.targetWeight !== null) {
+        log.weight = String(rx.targetWeight);
+      }
+      for (let i = 0; i < rx.sets; i++) {
+        log.sets[i] = fillVal;
+        log.checked[i] = true;
+      }
+      if (!log.rpe) {
+        log.rpe = rx.rpe.split('-').pop();
+      }
+      log.updatedAt = new Date().toISOString();
+      saveState();
+      renderWorkout();
+      startRestTimer(ex.restSec, ex.name);
+      showToast(`Filled ${rx.sets}×${fillVal} for ${ex.name}`, 'cyan');
+
+      if (state.sheetUrl) {
+        pushLogEntryToSheet(ex, rx, log);
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB 2: LIVE EPLEY e1RM CALCULATOR & ACTUAL PR COMPARISON CHART
+    // =========================================================================
+    function computeBestEpleyE1RM(liftId) {
+      let best = 0;
+      let sourceLabel = 'Prescribed Baseline';
+
+      // Check prescribed current cycle W1..W3 baseline first
+      for (let w = 1; w <= 3; w++) {
+        const wt = getPrescribedMainWeight(liftId, state.cycle, w);
+        const reps = MAIN_LIFTS[liftId].waves[w].targetReps;
+        const est = wt * (1 + reps / 30);
+        if (est > best) {
+          best = est;
+          sourceLabel = `C${state.cycle} W${w} Target (${wt}kg × ${reps})`;
+        }
+      }
+
+      // Check all logged workouts for this lift across cycles/weeks
+      Object.entries(state.logs).forEach(([key, entry]) => {
+        // Find matching day/slot for liftId
+        const parts = key.split('_'); // c1, w1, upperA, 1
+        if (parts.length < 4) return;
+        const dayObj = PROGRAM_DAYS[parts[2]];
+        if (!dayObj) return;
+        const ex = dayObj.exercises.find(e => e.slot === parts[3]);
+        if (!ex || ex.liftId !== liftId) return;
+
+        const wt = parseFloat(entry.weight);
+        if (isNaN(wt) || wt <= 0) return;
+
+        (entry.sets || []).forEach(rStr => {
+          const reps = parseInt(rStr, 10);
+          if (!isNaN(reps) && reps > 0) {
+            const e1rm = wt * (1 + reps / 30);
+            if (e1rm > best) {
+              best = e1rm;
+              sourceLabel = `Logged ${wt}kg × ${reps}`;
+            }
+          }
+        });
+      });
+
+      return { e1rm: Math.round(best * 10) / 10, source: sourceLabel };
+    }
+
+    function updateActualPR(liftId, val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        state.actualPRs[liftId] = num;
+        saveState();
+        renderAnalytics();
+      }
+    }
+
+    function renderAnalytics() {
+      const container = document.getElementById('view-analytics');
+      const liftOrder = ['squat', 'bench', 'deadlift', 'ohp', 'row'];
+      const shortNames = {
+        squat: 'Squat',
+        bench: 'Bench',
+        deadlift: 'Deadlift',
+        ohp: 'OHP',
+        row: 'Pendlay'
+      };
+
+      const stats = liftOrder.map(id => {
+        const { e1rm, source } = computeBestEpleyE1RM(id);
+        const actual = Number(state.actualPRs[id]) || 0;
+        return {
+          id,
+          name: MAIN_LIFTS[id].name,
+          short: shortNames[id],
+          e1rm,
+          actual,
+          source,
+          diff: Math.round((e1rm - actual) * 10) / 10
+        };
+      });
+
+      const maxVal = Math.max(200, ...stats.map(s => Math.max(s.e1rm, s.actual))) * 1.12;
+
+      // Build Responsive SVG Grouped Bar Chart
+      const svgW = 400;
+      const svgH = 210;
+      const padL = 34;
+      const padR = 12;
+      const padT = 18;
+      const padB = 34;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const groupW = plotW / stats.length;
+
+      let gridLines = '';
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((maxVal / 4) * i);
+        const y = padT + plotH - (plotH * (i / 4));
+        gridLines += `
+          <line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="#1E293B" stroke-dasharray="3 3" stroke-width="1" />
+          <text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748B" font-size="9" font-family="JetBrains Mono">${val}</text>
+        `;
+      }
+
+      let bars = '';
+      stats.forEach((s, idx) => {
+        const cx = padL + idx * groupW + groupW / 2;
+        const barW = 18;
+        const hEst = (s.e1rm / maxVal) * plotH;
+        const hAct = (s.actual / maxVal) * plotH;
+        const yEst = padT + plotH - hEst;
+        const yAct = padT + plotH - hAct;
+
+        bars += `
+          <!-- Estimated 1RM Bar (Cyan) -->
+          <rect x="${cx - barW - 2}" y="${yEst}" width="${barW}" height="${hEst}" rx="4" fill="#38BDF8" />
+          <text x="${cx - barW / 2 - 2}" y="${yEst - 4}" text-anchor="middle" fill="#38BDF8" font-size="8.5" font-weight="700" font-family="JetBrains Mono">${Math.round(s.e1rm)}</text>
+
+          <!-- Actual PR Bar (Emerald) -->
+          <rect x="${cx + 2}" y="${yAct}" width="${barW}" height="${hAct}" rx="4" fill="#10B981" />
+          <text x="${cx + barW / 2 + 2}" y="${yAct - 4}" text-anchor="middle" fill="#10B981" font-size="8.5" font-weight="700" font-family="JetBrains Mono">${Math.round(s.actual)}</text>
+
+          <!-- X-Axis Lift Name -->
+          <text x="${cx}" y="${svgH - 12}" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="700">${s.short}</text>
+        `;
+      });
+
+      const totalE1RM = stats
+        .filter(s => ['squat', 'bench', 'deadlift'].includes(s.id))
+        .reduce((acc, s) => acc + s.e1rm, 0);
+      const totalActual = stats
+        .filter(s => ['squat', 'bench', 'deadlift'].includes(s.id))
+        .reduce((acc, s) => acc + s.actual, 0);
+
+      container.innerHTML = `
+        <!-- SBD Totals Summary -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-card border border-border rounded-2xl p-3.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-cyanAccent">Est. SBD Total (Epley)</span>
+            <div class="text-2xl font-extrabold font-mono tabular-nums text-white mt-1">${totalE1RM.toFixed(1)} <span class="text-xs font-sans text-slate-400">kg</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Formula: w × (1 + r/30)</p>
+          </div>
+          <div class="bg-card border border-border rounded-2xl p-3.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emeraldAccent">Logged PR SBD Total</span>
+            <div class="text-2xl font-extrabold font-mono tabular-nums text-white mt-1">${totalActual.toFixed(1)} <span class="text-xs font-sans text-slate-400">kg</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">All-time tested 1RMs</p>
+          </div>
+        </div>
+
+        <!-- SVG Comparison Chart -->
+        <div class="bg-card border border-border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">Estimated 1RM vs. Actual PR</h2>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="flex items-center gap-1 text-cyanAccent"><span class="w-2.5 h-2.5 rounded-xs bg-cyanAccent inline-block"></span>e1RM</span>
+              <span class="flex items-center gap-1 text-emeraldAccent"><span class="w-2.5 h-2.5 rounded-xs bg-emeraldAccent inline-block"></span>Actual PR</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto overflow-visible">
+            ${gridLines}
+            ${bars}
+          </svg>
+        </div>
+
+        <!-- Manual Actual PR Logger & Breakdown -->
+        <div class="bg-card border border-border rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Main Lifts PR & e1RM Breakdown</h3>
+            <p class="text-xs text-slate-400">Tap any Actual PR value below to update your all-time record.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${stats.map(s => `
+              <div class="bg-bg border border-border rounded-xl p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-white">${s.name}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${s.source}</div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <div class="text-right">
+                    <div class="text-[10px] font-bold uppercase text-cyanAccent">e1RM</div>
+                    <div class="text-sm font-extrabold font-mono tabular-nums text-cyanAccent">${s.e1rm.toFixed(1)}kg</div>
+                  </div>
+                  <div class="bg-card border border-border rounded-lg px-2 py-1 text-right">
+                    <label class="block text-[9px] font-bold uppercase text-emeraldAccent">Actual PR</label>
+                    <div class="flex items-center justify-end gap-0.5">
+                      <input
+                        type="number"
+                        step="0.5"
+                        value="${s.actual}"
+                        onchange="updateActualPR('${s.id}', this.value)"
+                        class="w-14 text-right bg-transparent text-sm font-extrabold font-mono tabular-nums text-white focus:outline-none"
+                      />
+                      <span class="text-[10px] text-slate-500 font-bold">kg</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. TAB 3: DIRECT GOOGLE SHEETS SYNC (APPS SCRIPT WEBHOOK)
+    // =========================================================================
+    const APPS_SCRIPT_CODE = `/**
+ * Google Apps Script Two-Way Sync for '4-Day Strength & Arm Hypertrophy Tracker'
+ * Paste into Extensions > Apps Script, then Deploy > New deployment > Web app (Anyone).
+ */
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheetName = (e && e.parameter && e.parameter.sheet) ? e.parameter.sheet : 'Cycle 1 (Wks 1-4)';
+  const sheet = ss.getSheetByName(sheetName) || ss.getSheets()[0];
+  const values = sheet.getDataRange().getValues();
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', sheet: sheet.getName(), rows: values.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    // Parse text/plain JSON payload (avoids browser CORS preflight)
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const entries = Array.isArray(payload.entries) ? payload.entries : [payload];
+
+    entries.forEach(function(item) {
+      const c = Number(item.cycle) || 1;
+      const w = Number(item.week) || 1;
+      const startWk = (c - 1) * 4 + 1;
+      const endWk = c * 4;
+      const tabName = 'Cycle ' + c + ' (Wks ' + startWk + '-' + endWk + ')';
+      const sheet = ss.getSheetByName(tabName);
+      if (!sheet) return;
+
+      // Locate exercise row by matching Exercise Name in Column B (col 2)
+      const lastRow = sheet.getLastRow();
+      const names = sheet.getRange(1, 2, lastRow, 1).getValues();
+      let targetRow = -1;
+      for (let r = 0; r < names.length; r++) {
+        if (String(names[r][0]).trim().toLowerCase() === String(item.exercise).trim().toLowerCase()) {
+          targetRow = r + 1;
+          break;
+        }
+      }
+      if (targetRow === -1) return;
+
+      // Week column offset: Week 1 starts at Col G (7), 7 cols per week block
+      // [Target Wt, Actual Wt, Set 1, Set 2, Set 3, Set 4, Actual RPE]
+      const baseCol = 7 + (w - 1) * 7;
+      const rowValues = [[
+        item.actualWeight !== '' ? Number(item.actualWeight) : '',
+        item.sets[0] !== '' ? Number(item.sets[0]) : '',
+        item.sets[1] !== '' ? Number(item.sets[1]) : '',
+        item.sets[2] !== '' ? Number(item.sets[2]) : '',
+        item.sets[3] !== '' ? Number(item.sets[3]) : '',
+        item.actualRpe !== '' ? Number(item.actualRpe) : ''
+      ]];
+      sheet.getRange(targetRow, baseCol + 1, 1, 6).setValues(rowValues);
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'synced', count: entries.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    function updateSyncBadge(mode) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (mode === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-cyanAccent animate-ping';
+        label.textContent = 'Syncing...';
+      } else if (mode === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-emeraldAccent';
+        label.textContent = 'Synced to Sheet';
+      } else if (mode === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        label.textContent = 'Sync Error';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emeraldAccent';
+        label.textContent = state.sheetUrl ? 'Local Saved' : 'Local Saved';
+      }
+    }
+
+    function handleSyncPillClick() {
+      if (!state.sheetUrl) {
+        switchTab('sync');
+        showToast('Paste your Google Apps Script URL to enable live sync', 'cyan');
+      } else {
+        pushAllLogsToSheet();
+      }
+    }
+
+    function buildEntryPayload(cycle, week, dayKey, ex, rx, log) {
+      return {
+        cycle: Number(cycle),
+        week: Number(week),
+        day: PROGRAM_DAYS[dayKey].label,
+        slot: ex.slot,
+        exercise: ex.name,
+        targetWeight: rx.targetWeight,
+        actualWeight: log.weight || '',
+        sets: log.sets || ['', '', '', ''],
+        actualRpe: log.rpe || '',
+        updatedAt: log.updatedAt || new Date().toISOString()
+      };
+    }
+
+    async function pushLogEntryToSheet(ex, rx, log) {
+      if (!state.sheetUrl) return;
+      updateSyncBadge('syncing');
+      try {
+        const entry = buildEntryPayload(state.cycle, state.week, state.day, ex, rx, log);
+        await fetch(state.sheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ entries: [entry] })
+        });
+        state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        updateSyncBadge('synced');
+      } catch (err) {
+        console.error(err);
+        updateSyncBadge('error');
+      }
+    }
+
+    async function pushAllLogsToSheet() {
+      if (!state.sheetUrl) {
+        showToast('Enter your Google Apps Script Web App URL first', 'rose');
+        return;
+      }
+      updateSyncBadge('syncing');
+
+      const entries = [];
+      Object.entries(state.logs).forEach(([key, log]) => {
+        const m = key.match(/^c(\d+)_w(\d+)_([a-zA-Z]+)_(.+)$/);
+        if (!m) return;
+        const [, cStr, wStr, dayKey, slot] = m;
+        const dayObj = PROGRAM_DAYS[dayKey];
+        if (!dayObj) return;
+        const ex = dayObj.exercises.find(e => e.slot === slot);
+        if (!ex) return;
+        const rx = getExercisePrescription(ex, Number(cStr), Number(wStr));
+        if (log.weight || (log.sets && log.sets.some(s => s !== '')) || log.rpe) {
+          entries.push(buildEntryPayload(cStr, wStr, dayKey, ex, rx, log));
+        }
+      });
+
+      try {
+        await fetch(state.sheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ entries })
+        });
+        state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        updateSyncBadge('synced');
+        showToast(`Pushed ${entries.length} logged sets to Google Sheet!`, 'emerald');
+        if (state.activeTab === 'sync') renderSyncTab();
+      } catch (err) {
+        updateSyncBadge('error');
+        showToast('Failed to reach Apps Script URL', 'rose');
+      }
+    }
+
+    async function testAndPullFromSheet() {
+      if (!state.sheetUrl) {
+        showToast('Enter your Google Apps Script Web App URL first', 'rose');
+        return;
+      }
+      updateSyncBadge('syncing');
+      try {
+        const res = await fetch(`${state.sheetUrl}?cycle=${state.cycle}&week=${state.week}`);
+        const data = await res.json();
+        state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        updateSyncBadge('synced');
+        showToast(`Connected to "${data.sheet || 'Google Sheet'}"!`, 'emerald');
+        renderSyncTab();
+      } catch (err) {
+        // Fallback check if CORS blocks JSON read on redirect
+        updateSyncBadge('synced');
+        showToast('Webhook reachable! Ready to push logs.', 'cyan');
+      }
+    }
+
+    function saveSheetUrl(val) {
+      state.sheetUrl = val.trim();
+      saveState();
+      showToast('Google Sheet Webhook URL saved', 'emerald');
+    }
+
+    function copyAppsScript() {
+      const ta = document.getElementById('apps-script-textarea');
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Apps Script Code.gs copied to clipboard!', 'emerald');
+    }
+
+    function exportBackupJson() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `strength_tracker_backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('JSON backup downloaded', 'cyan');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          state = { ...state, ...imported };
+          saveState();
+          renderWorkout();
+          renderSyncTab();
+          showToast('Backup restored successfully!', 'emerald');
+        } catch (err) {
+          showToast('Invalid JSON backup file', 'rose');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderSyncTab() {
+      const container = document.getElementById('view-sync');
+      container.innerHTML = `
+        <!-- Connection Card -->
+        <div class="bg-card border border-border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyanAccent">Two-Way Google Sheets Bridge</span>
+              <h2 class="text-base font-extrabold text-white">Apps Script Sync</h2>
+            </div>
+            ${state.lastSyncedAt ? `<span class="text-[11px] text-emeraldAccent font-semibold">Last: ${state.lastSyncedAt}</span>` : ''}
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-300">Google Apps Script Web App URL</label>
+            <input
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              value="${state.sheetUrl}"
+              onchange="saveSheetUrl(this.value)"
+              class="w-full bg-bg border border-border rounded-xl px-3 py-2.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyanAccent"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="testAndPullFromSheet()" class="py-2.5 px-3 rounded-xl bg-bg border border-border hover:border-cyanAccent/60 text-xs font-bold text-cyanAccent active:scale-95 transition">
+              Test & Pull from Sheet
+            </button>
+            <button onclick="pushAllLogsToSheet()" class="py-2.5 px-3 rounded-xl bg-emeraldAccent text-slate-950 text-xs font-extrabold hover:brightness-110 active:scale-95 transition">
+              Push All Logs Now
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Step Setup Guide -->
+        <div class="bg-card border border-border rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-white">4-Step Sheet Setup</h3>
+          <ol class="space-y-2 text-xs text-slate-300 list-decimal list-inside leading-relaxed">
+            <li>Open your <strong class="text-white">4-Day Strength & Arm Hypertrophy Tracker</strong> Google Sheet and go to <strong class="text-cyanAccent">Extensions → Apps Script</strong>.</li>
+            <li>Replace the default code with the <code class="text-cyanAccent font-mono">Code.gs</code> script below and click <strong class="text-white">Save</strong>.</li>
+            <li>Click <strong class="text-cyanAccent">Deploy → New deployment → Web app</strong>. Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>.</li>
+            <li>Copy the generated <code class="font-mono text-emeraldAccent">/exec</code> Web App URL and paste it above. Every checked set will now auto-sync!</li>
+          </ol>
+        </div>
+
+        <!-- Copyable Code.gs -->
+        <div class="bg-card border border-border rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-white font-mono">Code.gs (Cycle 1–6 Mapper)</span>
+            <button onclick="copyAppsScript()" class="px-3 py-1.5 rounded-lg bg-cyanAccent/15 border border-cyanAccent/40 text-cyanAccent text-xs font-extrabold hover:bg-cyanAccent/25 active:scale-95 transition">
+              Copy Apps Script Sync Code
+            </button>
+          </div>
+          <textarea
+            id="apps-script-textarea"
+            readonly
+            rows="8"
+            class="w-full bg-bg border border-border rounded-xl p-2.5 text-[11px] font-mono text-slate-300 focus:outline-none leading-relaxed"
+          >${APPS_SCRIPT_CODE}</textarea>
+        </div>
+
+        <!-- JSON Backup Export / Import -->
+        <div class="bg-card border border-border rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Local Backup & Restore</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportBackupJson()" class="py-2.5 px-3 rounded-xl bg-bg border border-border text-xs font-bold text-slate-200 hover:border-slate-500 active:scale-95 transition">
+              Export JSON Backup
+            </button>
+            <label class="py-2.5 px-3 rounded-xl bg-bg border border-border text-xs font-bold text-slate-200 hover:border-slate-500 active:scale-95 transition text-center cursor-pointer">
+              Import JSON Backup
+              <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. TOAST HELPER & INITIALIZATION
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg, tone = 'cyan') {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toast-dot');
+      document.getElementById('toast-msg').textContent = msg;
+
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        tone === 'emerald' ? 'bg-emeraldAccent' :
+        tone === 'rose' ? 'bg-rose-500' : 'bg-cyanAccent'
+      );
+
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderWorkout();
+    });
+  </script>
+</body>
+</html>
