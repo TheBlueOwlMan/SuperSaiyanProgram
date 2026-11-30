@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090b" />
+  <title>4-Day Wave Tracker</title>
+  <style>
+    :root {
+      --bg-outer: #050507;
+      --bg-app: #09090b;
+      --bg-card: #121215;
+      --bg-elevated: #18181b;
+      --bg-hover: #27272a;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text-main: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --blue: #3b82f6;
+      --blue-dim: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.35);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.38);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.38);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --indigo: #6366f1;
+      --indigo-dim: rgba(99, 102, 241, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .sync-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .sync-pill:active {
+      transform: scale(0.97);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .sync-dot.busy {
+      background: var(--blue);
+      animation: pulse 1s infinite;
+    }
+
+    .sync-dot.err {
+      background: var(--rose);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Selectors */
+    .select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .select-box {
+      position: relative;
+    }
+
+    .select-box select {
+      width: 100%;
+      appearance: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 30px 8px 11px;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .select-box select:focus {
+      border-color: var(--blue);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+    }
+
+    .day-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-top: 8px;
+    }
+
+    .day-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 7px 3px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .day-pill.active {
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Main Scroll Area */
+    .main-scroll {
+      flex: 1;
+      padding: 14px 16px 145px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card.main-lift {
+      border-color: var(--blue-border);
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.05) 0%, var(--bg-card) 42%);
+    }
+
+    .session-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-slot {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .badge-main {
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      color: #60a5fa;
+    }
+
+    .badge-superset {
+      background: var(--indigo-dim);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+    }
+
+    .badge-deload {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: #fbbf24;
+    }
+
+    .badge-levelup {
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: #34d399;
+    }
+
+    .ex-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ex-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .ex-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover, .tool-btn.active {
+      border-color: var(--blue-border);
+      color: #60a5fa;
+      background: var(--blue-dim);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.96);
+    }
+
+    .rx-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .cue-text {
+      margin: 0 0 11px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    /* Plate Drawer */
+    .plate-drawer {
+      background: var(--bg-elevated);
+      border: 1px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 11px;
+    }
+
+    .barbell-graphic {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+
+    .bar-sleeve {
+      width: 24px;
+      height: 8px;
+      background: #52525b;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .bar-collar {
+      width: 6px;
+      height: 20px;
+      background: #a1a1aa;
+      border-radius: 2px;
+    }
+
+    .plates-stack {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 2px;
+    }
+
+    .bar-shaft {
+      height: 7px;
+      min-width: 55px;
+      flex: 1;
+      background: linear-gradient(90deg, #71717a, #d4d4d8, #71717a);
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* Weight Stepper + RPE + Auto-Fill Row */
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: 6fr 3fr 2.7fr;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .weight-stepper-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      transition: border-color 0.15s ease;
+    }
+
+    .weight-stepper-box:focus-within {
+      border-color: var(--blue);
+    }
+
+    .step-btn {
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .weight-center {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+      flex: 1;
+      min-width: 44px;
+    }
+
+    .weight-center input {
+      width: 48px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .input-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--blue);
+    }
+
+    .input-box label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .input-box input {
+      width: 100%;
+      min-width: 26px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .unit-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .fill-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: #60a5fa;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .fill-btn:hover {
+      border-color: var(--blue-border);
+      background: var(--blue-dim);
+    }
+
+    .fill-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Quick RPE Pill Selector */
+    .rpe-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .rpe-bar-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 2px;
+      flex-shrink: 0;
+    }
+
+    .rpe-pill {
+      flex: 1;
+      min-width: 31px;
+      padding: 4px 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .rpe-pill.active {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    /* Set Grid */
+    .sets-grid {
+      display: grid;
+      gap: 7px;
+    }
+
+    .set-cell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .set-cell.done {
+      border-color: var(--emerald-border);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .set-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .set-cell.done .set-lbl {
+      color: var(--emerald);
+    }
+
+    .set-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 0;
+      outline: none;
+    }
+
+    .check-btn {
+      margin-top: 5px;
+      width: 100%;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+    }
+
+    .check-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Floating Countdown Rest Timer */
+    .rest-bar {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 452px;
+      z-index: 35;
+      background: rgba(18, 18, 21, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--blue-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-time {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .timer-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .timer-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .timer-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .timer-btn.dismiss {
+      background: var(--rose-dim);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    /* Bottom Navigation (4 Tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 62px;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--blue);
+    }
+
+    /* Wave & Sync Controls */
+    .wave-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-top: 8px;
+    }
+
+    .wave-table th {
+      text-align: left;
+      color: var(--text-muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wave-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(39, 39, 42, 0.55);
+      color: var(--text-main);
+    }
+
+    .wave-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+    }
+
+    .url-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: var(--blue);
+    }
+
+    .code-area {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .sync-log-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      max-height: 110px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+      max-width: 92vw;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 9v6"/><path d="M20 9v6"/><path d="M2 10.5v3"/><path d="M22 10.5v3"/><path d="M12 6.5v11"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="app-title">4-Day Wave Tracker</h1>
+            <p id="header-subtitle" class="header-sub">Cycle 1 (Wks 1–4) • Wk 1: Base • Day 1</p>
+          </div>
+        </div>
+
+        <button id="sync-pill" class="sync-pill" onclick="pushCycleToSheet(state.cycle)" title="Push Cycle to Google Sheet">
+          <span id="sync-dot" class="sync-dot"></span>
+          <span id="sync-text">Auto-Push On</span>
+        </button>
+      </div>
+
+      <!-- Global Cycle & Week Selectors -->
+      <div class="select-grid">
+        <div class="select-box">
+          <select id="cycle-select" onchange="handleCycleChange(this.value)">
+            <option value="1">Cycle 1 (Wks 1–4)</option>
+            <option value="2">Cycle 2 (Wks 5–8)</option>
+            <option value="3">Cycle 3 (Wks 9–12)</option>
+            <option value="4">Cycle 4 (Wks 13–16)</option>
+            <option value="5">Cycle 5 (Wks 17–20)</option>
+            <option value="6">Cycle 6 (Wks 21–24)</option>
+          </select>
+          <span class="select-chevron">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
+
+        <div class="select-box">
+          <select id="week-select" onchange="handleWeekChange(this.value)">
+            <option value="1">Wk 1: Base</option>
+            <option value="2">Wk 2: Build</option>
+            <option value="3">Wk 3: Peak</option>
+            <option value="4">Wk 4: Deload</option>
+          </select>
+          <span class="select-chevron">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Day Selector Pills (Workout Tab Only) -->
+      <div id="day-controls" class="day-pills">
+        <button class="day-pill active" data-day="upperA" onclick="handleDayChange('upperA')">Day 1: Upper A</button>
+        <button class="day-pill" data-day="lowerA" onclick="handleDayChange('lowerA')">Day 2: Lower A</button>
+        <button class="day-pill" data-day="upperB" onclick="handleDayChange('upperB')">Day 4: Upper B</button>
+        <button class="day-pill" data-day="lowerB" onclick="handleDayChange('lowerB')">Day 5: Lower B</button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-scroll">
+      <section id="view-workout"></section>
+      <section id="view-wave" class="hidden"></section>
+      <section id="view-analytics" class="hidden"></section>
+      <section id="view-sync" class="hidden"></section>
+    </main>
+
+    <!-- Floating Countdown Rest Timer -->
+    <div id="rest-bar" class="rest-bar hidden">
+      <div class="rest-top">
+        <div>
+          <div id="timer-ex-label" style="font-size: 10px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.04em;">Rest Timer</div>
+          <div id="timer-display" class="timer-time mono">03:00</div>
+        </div>
+        <div class="timer-actions">
+          <button class="timer-btn mono" onclick="adjustTimer(-15)">-15s</button>
+          <button class="timer-btn mono" onclick="adjustTimer(15)">+15s</button>
+          <button id="timer-pause-btn" class="timer-btn" onclick="toggleTimerPause()" title="Pause / Resume">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button class="timer-btn" onclick="resetActiveTimer()" title="Reset Timer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="timer-btn dismiss" onclick="stopTimer()" title="Dismiss Timer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="timer-presets">
+        <button class="timer-btn mono" onclick="startRestTimer(60, 'Preset 60s')">60s</button>
+        <button class="timer-btn mono" onclick="startRestTimer(90, 'Preset 90s')">90s</button>
+        <button class="timer-btn mono" onclick="startRestTimer(150, 'Preset 150s')">150s</button>
+        <button class="timer-btn mono" onclick="startRestTimer(180, 'Preset 180s')">180s</button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (4 Clean Tabs) -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="workout" onclick="switchTab('workout')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>
+        </svg>
+        <span>Workout</span>
+      </button>
+      <button class="nav-btn" data-tab="wave" onclick="switchTab('wave')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>
+        </svg>
+        <span>Wave &amp; Rules</span>
+      </button>
+      <button class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+        </svg>
+        <span>e1RM Charts</span>
+      </button>
+      <button class="nav-btn" data-tab="sync" onclick="switchTab('sync')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+        </svg>
+        <span>Sheet Sync</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CRISP INLINE SVG ICONS (1.75px-2.2px STROKE, ZERO EMOJIS)
+    // =========================================================================
+    const ICONS = {
+      timer: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/></svg>`,
+      disc: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`,
+      check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      checkDone: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`,
+      arrowUp: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`,
+      chevronRight: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+      pause: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`,
+      play: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+      uploadCloud: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>`,
+      activity: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+      copy: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+      info: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. PROGRAM DEFINITION & EXACT GOOGLE SHEET STRUCTURE
+    // =========================================================================
+    const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyMkVc9kBvwwK0JM-qH0Kq1l0-BPXhTtFdDcApm2oxRI6b0sIJkZGQxKUbxuTE9nCMJ/exec';
+    const STORAGE_KEY = 'strength_arm_tracker_v4';
+    const SYNC_URL_KEY = 'gym_sync_url';
+
+    const MAIN_LIFTS = {
+      bench: {
+        id: 'bench',
+        name: 'Barbell Bench Press',
+        short: 'Bench Press',
+        c1w1: 80.0,
+        inc: 2.5,
+        waves: {
+          1: { reps: '6', rpe: '7.5-8.0', sets: 4, delta: 0 },
+          2: { reps: '5', rpe: '8', sets: 4, delta: 1 },
+          3: { reps: '4', rpe: '8.5', sets: 4, delta: 2 },
+          4: { reps: '5', rpe: '6.5-7.0', sets: 3, delta: 0 }
+        }
+      },
+      deadlift: {
+        id: 'deadlift',
+        name: 'Conventional Deadlift',
+        short: 'Deadlift',
+        c1w1: 140.0,
+        inc: 5.0,
+        waves: {
+          1: { reps: '4', rpe: '7.5-8.0', sets: 3, delta: 0 },
+          2: { reps: '3-4', rpe: '8', sets: 3, delta: 1 },
+          3: { reps: '3', rpe: '8.5', sets: 3, delta: 2 },
+          4: { reps: '3', rpe: '6.5-7.0', sets: 2, delta: 0 }
+        }
+      },
+      row: {
+        id: 'row',
+        name: 'Pendlay Row',
+        short: 'Pendlay Row',
+        c1w1: 70.0,
+        inc: 2.5,
+        waves: {
+          1: { reps: '6', rpe: '7.5-8.0', sets: 4, delta: 0 },
+          2: { reps: '5', rpe: '8', sets: 4, delta: 1 },
+          3: { reps: '5', rpe: '8.5', sets: 4, delta: 2 },
+          4: { reps: '5', rpe: '6.5-7.0', sets: 3, delta: 0 }
+        }
+      },
+      ohp: {
+        id: 'ohp',
+        name: 'Barbell Overhead Press',
+        short: 'Overhead Press',
+        c1w1: 50.0,
+        inc: 2.5,
+        waves: {
+          1: { reps: '6', rpe: '7.5-8.0', sets: 4, delta: 0 },
+          2: { reps: '5', rpe: '8', sets: 4, delta: 1 },
+          3: { reps: '4', rpe: '8.5', sets: 4, delta: 2 },
+          4: { reps: '5', rpe: '6.5-7.0', sets: 3, delta: 0 }
+        }
+      },
+      squat: {
+        id: 'squat',
+        name: 'Barbell Back Squat',
+        short: 'Back Squat',
+        c1w1: 110.0,
+        inc: 5.0,
+        waves: {
+          1: { reps: '6', rpe: '7.5-8.0', sets: 4, delta: 0 },
+          2: { reps: '5', rpe: '8', sets: 4, delta: 1 },
+          3: { reps: '4', rpe: '8.5', sets: 4, delta: 2 },
+          4: { reps: '5', rpe: '6.5-7.0', sets: 3, delta: 0 }
+        }
+      }
+    };
+
+    const PROGRAMS = {
+      upperA: {
+        dayNum: 1,
+        label: 'Day 1: Upper A',
+        title: 'Day 1: Upper A (Heavy Bench + Arm Hypertrophy)',
+        restSummary: 'Rest: 2.5–3.5m Compounds • 90–120s Secondary • 60–75s Arm Supersets',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Barbell Bench Press',
+            type: 'main',
+            liftId: 'bench',
+            baseSets: 4,
+            defaultRest: 180,
+            barbell: true,
+            cue: 'Primary strength lift. Pause 1s on chest if desired. +2.5 kg/wk wave.'
+          },
+          {
+            slot: '2',
+            name: 'Lat Pulldowns',
+            type: 'accessory',
+            baseSets: 3,
+            repRange: '6-8',
+            topRep: 8,
+            targetRpe: '8',
+            deloadRpe: '7',
+            defaultRest: 120,
+            barbell: false,
+            cue: 'Neutral or underhand grip to engage biceps; full stretch at top.'
+          },
+          {
+            slot: '3',
+            name: 'Incline Dumbbell Press',
+            type: 'accessory',
+            baseSets: 3,
+            repRange: '8-10',
+            topRep: 10,
+            targetRpe: '8',
+            deloadRpe: '7',
+            defaultRest: 120,
+            barbell: false,
+            cue: '30° bench; clavicular pec hypertrophy without excess shoulder strain.'
+          },
+          {
+            slot: '4A',
+            name: 'EZ-Bar Skullcrushers',
+            type: 'superset',
+            baseSets: 3,
+            repRange: '10-12',
+            topRep: 12,
+            targetRpe: '8.5',
+            deloadRpe: '7',
+            defaultRest: 65,
+            barbell: false,
+            cue: 'Lower bar behind crown for deep long-head triceps stretch.'
+          },
+          {
+            slot: '4B',
+            name: 'Incline Dumbbell Curls',
+            type: 'superset',
+            baseSets: 3,
+            repRange: '10-12',
+            topRep: 12,
+            targetRpe: '8.5',
+            deloadRpe: '7',
+            defaultRest: 65,
+            barbell: false,
+            cue: 'Keep elbows back behind torso; full biceps long-head stretch.'
+          }
+        ]
+      },
+      lowerA: {
+        dayNum: 2,
+        label: 'Day 2: Lower A',
+        title: 'Day 2: Lower A (Heavy Deadlift & Pendlay Row Focus)',
+        restSummary: 'Rest: 3.0–3.5m DL & Row • 90–120s Leg Press',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Conventional Deadlift',
+            type: 'main',
+            liftId: 'deadlift',
+            baseSets: 3,
+            defaultRest: 180,
+            barbell: true,
+            cue: 'Reset each rep on floor; prioritize crisp bar speed and lockout.'
+          },
+          {
+            slot: '2',
+            name: 'Pendlay Row',
+            type: 'main',
+            liftId: 'row',
+            baseSets: 4,
+            defaultRest: 180,
+            barbell: true,
+            cue: 'Strict torso parallel to floor; explosive pull from dead stop.'
+          },
+          {
+            slot: '3',
+            name: 'Leg Press',
+            type: 'accessory',
+            baseSets: 3,
+            repRange: '8-10',
+            topRep: 10,
+            targetRpe: '8',
+            deloadRpe: '7',
+            defaultRest: 120,
+            barbell: false,
+            cue: 'Deep knee bend; quad/glute hypertrophy with zero lower-back strain.'
+          }
+        ]
+      },
+      upperB: {
+        dayNum: 4,
+        label: 'Day 4: Upper B',
+        title: 'Day 4: Upper B (Heavy Overhead Press + Arm Hypertrophy)',
+        restSummary: 'Rest: 2.5–3.5m OHP • 90–120s Secondary • 60–75s Arm Supersets',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Barbell Overhead Press (OHP)',
+            type: 'main',
+            liftId: 'ohp',
+            baseSets: 4,
+            defaultRest: 180,
+            barbell: true,
+            cue: 'Strict standing press; brace core and squeeze glutes hard.'
+          },
+          {
+            slot: '2',
+            name: 'Incline Machine Press',
+            type: 'accessory',
+            baseSets: 3,
+            repRange: '8-10',
+            topRep: 10,
+            targetRpe: '8',
+            deloadRpe: '7',
+            defaultRest: 120,
+            barbell: false,
+            cue: 'Upper chest & front delt hypertrophy; safe high mechanical tension.'
+          },
+          {
+            slot: '3',
+            name: 'Chest-Supported Row',
+            type: 'accessory',
+            baseSets: 3,
+            repRange: '8-10',
+            topRep: 10,
+            targetRpe: '8',
+            deloadRpe: '7',
+            defaultRest: 120,
+            barbell: false,
+            cue: 'Upper-back hypertrophy without taxing lumbar spine; full retraction.'
+          },
+          {
+            slot: '4A',
+            name: 'Cable Triceps Pushdowns',
+            type: 'superset',
+            baseSets: 3,
+            repRange: '12-15',
+            topRep: 15,
+            targetRpe: '9',
+            deloadRpe: '7',
+            defaultRest: 65,
+            barbell: false,
+            cue: 'Rope or V-bar; lock elbows to sides; controlled eccentric.'
+          },
+          {
+            slot: '4B',
+            name: 'Hammer Curls',
+            type: 'superset',
+            baseSets: 3,
+            repRange: '10-12',
+            topRep: 12,
+            targetRpe: '9',
+            deloadRpe: '7',
+            defaultRest: 65,
+            barbell: false,
+            cue: 'Neutral grip dumbbells; targets brachialis and forearm thickness.'
+          }
+        ]
+      },
+      lowerB: {
+        dayNum: 5,
+        label: 'Day 5: Lower B',
+        title: 'Day 5: Lower B (Heavy Squat + Biceps Touch-Up)',
+        restSummary: 'Rest: 3.0–3.5m Squat • 90–120s Leg Curl • 60–75s Calves & Curls',
+        exercises: [
+          {
+            slot: '1',
+            name: 'Barbell Back Squat',
+            type: 'main',
+            liftId: 'squat',
+            baseSets: 4,
+            defaultRest: 180,
+            barbell: true,
+            cue: 'Primary lower-body strength movement; full depth with torso brace.'
+          },
+          {
+            slot: '2',
+            name: 'Lying or Seated Leg Curl',
+            type: 'accessory',
+            baseSets: 3,
+            repRange: '10-12',
+            topRep: 12,
+            targetRpe: '8',
+            deloadRpe: '7',
+            defaultRest: 105,
+            barbell: false,
+            cue: 'Hamstring hypertrophy; control the eccentric 2–3 seconds.'
+          },
+          {
+            slot: '3A',
+            name: 'Standing Calf Raises',
+            type: 'superset',
+            baseSets: 3,
+            repRange: '12-15',
+            topRep: 15,
+            targetRpe: '9',
+            deloadRpe: '7',
+            defaultRest: 65,
+            barbell: false,
+            cue: 'Full pause at bottom stretch; explosive calf raise.'
+          },
+          {
+            slot: '3B',
+            name: 'Cable Biceps Curls',
+            type: 'superset',
+            baseSets: 3,
+            repRange: '10-12',
+            topRep: 12,
+            targetRpe: '8.5',
+            deloadRpe: '7',
+            defaultRest: 65,
+            barbell: false,
+            cue: 'Straight or EZ attachment; constant tension; strict form.'
+          }
+        ]
+      }
+    };
+
+    const PLATE_COLORS = {
+      25: { bg: '#ef4444', h: 46, w: 9, label: '25' },
+      20: { bg: '#3b82f6', h: 46, w: 8, label: '20' },
+      15: { bg: '#eab308', h: 40, w: 7, label: '15' },
+      10: { bg: '#10b981', h: 34, w: 7, label: '10' },
+      5:  { bg: '#f4f4f5', h: 28, w: 6, label: '5' },
+      2.5:{ bg: '#a1a1aa', h: 23, w: 5, label: '2.5' },
+      1.25:{ bg: '#71717a', h: 19, w: 4, label: '1.25' }
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE & STORAGE
+    // =========================================================================
+    let state = {
+      tab: 'workout',
+      cycle: 1,
+      week: 1,
+      day: 'upperA',
+      baseWeights: {
+        bench: 80.0,
+        deadlift: 140.0,
+        row: 70.0,
+        ohp: 50.0,
+        squat: 110.0
+      },
+      tested1RM: {
+        bench: 100.0,
+        deadlift: 165.0,
+        row: 85.0,
+        ohp: 62.5,
+        squat: 135.0
+      },
+      logs: {},
+      openPlateDrawers: {},
+      syncLogs: []
+    };
+
+    let syncQueueTimer = null;
+    let toastTimer = null;
+    let timerState = {
+      remaining: 180,
+      total: 180,
+      running: false,
+      label: 'Rest Timer',
+      intervalId: null
+    };
+
+    function getSyncUrl() {
+      const saved = localStorage.getItem(SYNC_URL_KEY);
+      if (saved && saved.trim().startsWith('https://script.google.com/')) {
+        return saved.trim();
+      }
+      return DEFAULT_SYNC_URL;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            baseWeights: { ...state.baseWeights, ...(parsed.baseWeights || {}) },
+            tested1RM: { ...state.tested1RM, ...(parsed.tested1RM || {}) },
+            logs: parsed.logs || {},
+            syncLogs: Array.isArray(parsed.syncLogs) ? parsed.syncLogs.slice(0, 20) : []
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tab: state.tab,
+          cycle: state.cycle,
+          week: state.week,
+          day: state.day,
+          baseWeights: state.baseWeights,
+          tested1RM: state.tested1RM,
+          logs: state.logs,
+          syncLogs: state.syncLogs.slice(0, 20)
+        }));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function showToast(msg, duration = 2600) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.innerHTML = `${ICONS.info}<span>${msg}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, duration);
+    }
+
+    function addSyncLog(msg) {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      state.syncLogs.unshift(`[${timeStr}] ${msg}`);
+      state.syncLogs = state.syncLogs.slice(0, 20);
+      saveState();
+      if (state.tab === 'sync') renderSyncTab();
+    }
+
+    function setSyncStatus(status, label) {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-text');
+      if (!dot || !txt) return;
+      dot.className = 'sync-dot' + (status === 'busy' ? ' busy' : status === 'err' ? ' err' : '');
+      txt.textContent = label;
+    }
+
+    // =========================================================================
+    // 4. WAVE CALCULATIONS & DOUBLE PROGRESSION LOGIC
+    // =========================================================================
+    function getPrescribedMainWeight(liftId, cycleNum, weekNum) {
+      const lift = MAIN_LIFTS[liftId];
+      if (!lift) return 0;
+      const baseC1 = Number(state.baseWeights[liftId]) || lift.c1w1;
+      const cycleStart = baseC1 + (Number(cycleNum) - 1) * lift.inc;
+      const wave = lift.waves[Number(weekNum)] || lift.waves[1];
+      return Math.round((cycleStart + wave.delta * lift.inc) * 10) / 10;
+    }
+
+    function getWorkingSetsCount(ex, weekNum) {
+      const w = Number(weekNum);
+      if (ex.type === 'main') {
+        const lift = MAIN_LIFTS[ex.liftId];
+        return lift.waves[w].sets;
+      }
+      return w === 4 ? Math.max(2, ex.baseSets - 1) : ex.baseSets;
+    }
+
+    function getLogKey(cycleNum, weekNum, dayKey, slot) {
+      return `c${cycleNum}_w${weekNum}_${dayKey}_${slot}`;
+    }
+
+    function getOrCreateLog(cycleNum, weekNum, dayKey, ex) {
+      const key = getLogKey(cycleNum, weekNum, dayKey, ex.slot);
+      if (!state.logs[key]) {
+        const defaultWt = ex.type === 'main' ? String(getPrescribedMainWeight(ex.liftId, cycleNum, weekNum)) : '';
+        state.logs[key] = {
+          weight: defaultWt,
+          sets: ['', '', '', ''],
+          done: [false, false, false, false],
+          rpe: ''
+        };
+      }
+      return state.logs[key];
+    }
+
+    function checkDoubleProgressionReady(ex, log, setsCount) {
+      if (ex.type === 'main' || !ex.topRep || state.week === 4) return false;
+      for (let i = 0; i < setsCount; i++) {
+        const val = parseInt(log.sets[i], 10);
+        if (isNaN(val) || val < ex.topRep) return false;
+      }
+      return true;
+    }
+
+    function calculateE1RM(weight, reps) {
+      const w = parseFloat(weight);
+      const r = parseInt(reps, 10);
+      if (!w || !r || r <= 0) return 0;
+      if (r === 1) return w;
+      return Math.round(w * (1 + r / 30) * 10) / 10;
+    }
+
+    function getBestLoggedE1RM(liftId, cycleFilter = null) {
+      let best = 0;
+      const targets = [
+        { day: 'upperA', slot: '1', liftId: 'bench' },
+        { day: 'lowerA', slot: '1', liftId: 'deadlift' },
+        { day: 'lowerA', slot: '2', liftId: 'row' },
+        { day: 'upperB', slot: '1', liftId: 'ohp' },
+        { day: 'lowerB', slot: '1', liftId: 'squat' }
+      ].filter(t => t.liftId === liftId);
+
+      for (const t of targets) {
+        const cycles = cycleFilter ? [cycleFilter] : [1, 2, 3, 4, 5, 6];
+        for (const c of cycles) {
+          for (let w = 1; w <= 4; w++) {
+            const log = state.logs[getLogKey(c, w, t.day, t.slot)];
+            if (!log || !log.weight) continue;
+            const wt = parseFloat(log.weight);
+            if (!wt) continue;
+            for (let s = 0; s < 4; s++) {
+              const reps = parseInt(log.sets[s], 10);
+              if (reps > 0) {
+                const est = calculateE1RM(wt, reps);
+                if (est > best) best = est;
+              }
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & SELECTOR HANDLERS
+    // =========================================================================
+    function updateHeaderSubtitle() {
+      const sub = document.getElementById('header-subtitle');
+      if (!sub) return;
+      const startWk = (state.cycle - 1) * 4 + 1;
+      const endWk = state.cycle * 4;
+      const wkNames = { 1: 'Wk 1: Base', 2: 'Wk 2: Build', 3: 'Wk 3: Peak', 4: 'Wk 4: Deload' };
+      const dayLabel = PROGRAMS[state.day]?.label || 'Day 1: Upper A';
+      sub.textContent = `Cycle ${state.cycle} (Wks ${startWk}–${endWk}) • ${wkNames[state.week]} • ${dayLabel}`;
+    }
+
+    function switchTab(tabName) {
+      state.tab = tabName;
+      saveState();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      const dayCtrl = document.getElementById('day-controls');
+      if (dayCtrl) {
+        dayCtrl.classList.toggle('hidden', tabName !== 'workout');
+      }
+
+      ['workout', 'wave', 'analytics', 'sync'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+
+      renderCurrentTab();
+    }
+
+    function handleCycleChange(val) {
+      state.cycle = parseInt(val, 10) || 1;
+      saveState();
+      updateHeaderSubtitle();
+      renderCurrentTab();
+    }
+
+    function handleWeekChange(val) {
+      state.week = parseInt(val, 10) || 1;
+      saveState();
+      updateHeaderSubtitle();
+      renderCurrentTab();
+    }
+
+    function handleDayChange(dayKey) {
+      state.day = dayKey;
+      saveState();
+      document.querySelectorAll('.day-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.day === dayKey);
+      });
+      updateHeaderSubtitle();
+      renderWorkout();
+    }
+
+    function renderCurrentTab() {
+      if (state.tab === 'workout') renderWorkout();
+      else if (state.tab === 'wave') renderWaveTab();
+      else if (state.tab === 'analytics') renderAnalyticsTab();
+      else if (state.tab === 'sync') renderSyncTab();
+    }
+
+    // =========================================================================
+    // 6. WORKOUT VIEW & INTERACTIONS
+    // =========================================================================
+    function computePlatesPerSide(totalKg) {
+      const weight = parseFloat(totalKg);
+      if (isNaN(weight) || weight <= 20) return [];
+      let perSide = (weight - 20) / 2;
+      const plates = [];
+      const avail = [25, 20, 15, 10, 5, 2.5, 1.25];
+      for (const p of avail) {
+        while (perSide >= p - 0.001) {
+          plates.push(p);
+          perSide = Math.round((perSide - p) * 100) / 100;
+        }
+      }
+      return plates;
+    }
+
+    function renderPlateDrawerHTML(weight) {
+      const plates = computePlatesPerSide(weight);
+      const wtNum = parseFloat(weight) || 20;
+      if (wtNum <= 20) {
+        return `<div class="plate-drawer"><div style="font-size:11.5px;color:var(--text-secondary);">Empty 20 kg Olympic Barbell (0 kg per side).</div></div>`;
+      }
+      const stackHTML = plates.map(p => {
+        const cfg = PLATE_COLORS[p] || { bg: '#71717a', h: 24, w: 6 };
+        return `<div style="width:${cfg.w}px;height:${cfg.h}px;background:${cfg.bg};border-radius:2px;" title="${p} kg"></div>`;
+      }).join('');
+
+      const listText = plates.length ? plates.map(p => `${p}`).join(' + ') + ' kg / side' : 'Bar only';
+
+      return `
+        <div class="plate-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#60a5fa;">Barbell Plate Load (${wtNum} kg)</span>
+            <span class="mono" style="font-size:11px;color:var(--text-main);font-weight:700;">${listText}</span>
+          </div>
+          <div class="barbell-graphic">
+            <div class="bar-sleeve"></div>
+            <div class="bar-collar"></div>
+            <div class="plates-stack">${stackHTML}</div>
+            <div class="bar-shaft"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorkout() {
+      const container = document.getElementById('view-workout');
+      if (!container) return;
+
+      const prog = PROGRAMS[state.day];
+      const isDeload = state.week === 4;
+
+      let completedSets = 0;
+      let totalSets = 0;
+      prog.exercises.forEach(ex => {
+        const sc = getWorkingSetsCount(ex, state.week);
+        totalSets += sc;
+        const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+        for (let i = 0; i < sc; i++) {
+          if (log.done[i]) completedSets++;
+        }
+      });
+
+      const pct = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+
+      let html = `
+        <div class="card session-banner">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:var(--text-main);">${prog.title}</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">${prog.restSummary}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div class="mono" style="font-size:14px;font-weight:800;color:${pct === 100 ? 'var(--emerald)' : '#60a5fa'};">${completedSets}/${totalSets}</div>
+            <div style="font-size:10px;color:var(--text-muted);font-weight:600;">SETS (${pct}%)</div>
+          </div>
+        </div>
+      `;
+
+      prog.exercises.forEach(ex => {
+        const setsCount = getWorkingSetsCount(ex, state.week);
+        const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+        const key = getLogKey(state.cycle, state.week, state.day, ex.slot);
+
+        let rxText = '';
+        let defaultRepFill = '';
+        if (ex.type === 'main') {
+          const lift = MAIN_LIFTS[ex.liftId];
+          const wave = lift.waves[state.week];
+          const targetWt = getPrescribedMainWeight(ex.liftId, state.cycle, state.week);
+          rxText = `Target: <strong>${targetWt.toFixed(1)} kg</strong> • ${setsCount} × ${wave.reps} reps @ RPE ${wave.rpe}`;
+          defaultRepFill = wave.reps.split('-')[0];
+        } else {
+          const rpe = isDeload ? ex.deloadRpe : ex.targetRpe;
+          rxText = `Target: ${setsCount} × <strong>${ex.repRange}</strong> reps @ RPE ${rpe}`;
+          defaultRepFill = String(ex.topRep);
+        }
+
+        const levelUp = checkDoubleProgressionReady(ex, log, setsCount);
+        const drawerOpen = !!state.openPlateDrawers[key];
+
+        let setCellsHTML = '';
+        for (let i = 0; i < setsCount; i++) {
+          const isDone = !!log.done[i];
+          const repVal = log.sets[i] !== undefined && log.sets[i] !== null ? log.sets[i] : '';
+          setCellsHTML += `
+            <div class="set-cell ${isDone ? 'done' : ''}">
+              <span class="set-lbl">Set ${i + 1}</span>
+              <input
+                type="number"
+                inputmode="numeric"
+                class="set-input mono"
+                placeholder="${defaultRepFill}"
+                value="${repVal}"
+                onchange="handleSetRepChange('${ex.slot}', ${i}, this.value)"
+              />
+              <button class="check-btn ${isDone ? 'done' : ''}" onclick="toggleSetDone('${ex.slot}', ${i}, '${defaultRepFill}')" title="Confirm Set">
+                ${ICONS.check}
+              </button>
+            </div>
+          `;
+        }
+
+        const rpeOptions = ['6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10'];
+        const rpePillsHTML = rpeOptions.map(r => `
+          <button class="rpe-pill mono ${String(log.rpe) === r ? 'active' : ''}" onclick="handleRpeChange('${ex.slot}', '${r}')">${r}</button>
+        `).join('');
+
+        html += `
+          <article class="card ${ex.type === 'main' ? 'main-lift' : ''}">
+            <div class="badge-row">
+              <span class="badge badge-slot">#${ex.slot}</span>
+              ${ex.type === 'main' ? `<span class="badge badge-main">Main Lift Wave</span>` : ''}
+              ${ex.type === 'superset' ? `<span class="badge badge-superset">Superset</span>` : ''}
+              ${isDeload ? `<span class="badge badge-deload">Deload -1 Set</span>` : ''}
+              ${levelUp ? `<span class="badge badge-levelup">${ICONS.arrowUp} Increase Weight Next Session</span>` : ''}
+            </div>
+
+            <div class="ex-header">
+              <h2 class="ex-title">${ex.name}</h2>
+              <div class="ex-tools">
+                ${ex.barbell ? `
+                  <button class="tool-btn ${drawerOpen ? 'active' : ''}" onclick="togglePlateDrawer('${ex.slot}')" title="Plate Calculator">
+                    ${ICONS.disc}<span>Plates</span>
+                  </button>
+                ` : ''}
+                <button class="tool-btn" onclick="startRestTimer(${ex.defaultRest}, '${ex.name.replace(/'/g, "\\'")}')" title="Start Rest Timer">
+                  ${ICONS.timer}<span class="mono">${ex.defaultRest}s</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="rx-strip">
+              <span style="color:var(--text-secondary);">${rxText}</span>
+            </div>
+
+            <p class="cue-text">${ICONS.chevronRight}<span>${ex.cue}</span></p>
+
+            ${ex.barbell && drawerOpen ? renderPlateDrawerHTML(log.weight) : ''}
+
+            <div class="meta-inputs">
+              <div class="weight-stepper-box">
+                <button class="step-btn mono" onclick="stepWeight('${ex.slot}', -2.5)">-2.5</button>
+                <div class="weight-center">
+                  <input
+                    type="number"
+                    step="0.5"
+                    inputmode="decimal"
+                    class="mono"
+                    placeholder="0"
+                    value="${log.weight}"
+                    onchange="handleWeightChange('${ex.slot}', this.value)"
+                  />
+                  <span class="unit-tag">kg</span>
+                </div>
+                <button class="step-btn mono" onclick="stepWeight('${ex.slot}', 2.5)">+2.5</button>
+              </div>
+
+              <div class="input-box">
+                <label>RPE</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  inputmode="decimal"
+                  class="mono"
+                  placeholder="8"
+                  value="${log.rpe}"
+                  onchange="handleRpeChange('${ex.slot}', this.value)"
+                />
+              </div>
+
+              <button class="fill-btn" onclick="autoFillTargetReps('${ex.slot}', '${defaultRepFill}')" title="Fill Target Reps">
+                ${ICONS.checkDone}
+                <span>Fill ${defaultRepFill}r</span>
+              </button>
+            </div>
+
+            <div class="rpe-bar">
+              <span class="rpe-bar-label">RPE</span>
+              ${rpePillsHTML}
+            </div>
+
+            <div class="sets-grid" style="grid-template-columns: repeat(${setsCount}, 1fr);">
+              ${setCellsHTML}
+            </div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function findExerciseBySlot(slot) {
+      return PROGRAMS[state.day].exercises.find(e => e.slot === slot);
+    }
+
+    function stepWeight(slot, delta) {
+      const ex = findExerciseBySlot(slot);
+      if (!ex) return;
+      const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+      const curr = parseFloat(log.weight) || 0;
+      const next = Math.max(0, Math.round((curr + delta) * 10) / 10);
+      log.weight = String(next);
+      saveState();
+      renderWorkout();
+      queueSingleEntryPush(state.cycle, state.week, state.day, ex);
+    }
+
+    function handleWeightChange(slot, val) {
+      const ex = findExerciseBySlot(slot);
+      if (!ex) return;
+      const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+      log.weight = val.trim();
+      saveState();
+      if (state.openPlateDrawers[getLogKey(state.cycle, state.week, state.day, slot)]) {
+        renderWorkout();
+      }
+      queueSingleEntryPush(state.cycle, state.week, state.day, ex);
+    }
+
+    function handleRpeChange(slot, val) {
+      const ex = findExerciseBySlot(slot);
+      if (!ex) return;
+      const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+      log.rpe = String(val).trim();
+      saveState();
+      renderWorkout();
+      queueSingleEntryPush(state.cycle, state.week, state.day, ex);
+    }
+
+    function handleSetRepChange(slot, idx, val) {
+      const ex = findExerciseBySlot(slot);
+      if (!ex) return;
+      const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+      const cleaned = val.trim();
+      log.sets[idx] = cleaned;
+      log.done[idx] = cleaned !== '' && parseInt(cleaned, 10) > 0;
+      saveState();
+      renderWorkout();
+      queueSingleEntryPush(state.cycle, state.week, state.day, ex);
+    }
+
+    function toggleSetDone(slot, idx, defaultRepFill) {
+      const ex = findExerciseBySlot(slot);
+      if (!ex) return;
+      const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+      const nextDone = !log.done[idx];
+      log.done[idx] = nextDone;
+      if (nextDone && (!log.sets[idx] || log.sets[idx] === '')) {
+        log.sets[idx] = defaultRepFill;
+      } else if (!nextDone) {
+        log.sets[idx] = '';
+      }
+      saveState();
+      renderWorkout();
+      if (nextDone) {
+        startRestTimer(ex.defaultRest, ex.name);
+      }
+      queueSingleEntryPush(state.cycle, state.week, state.day, ex);
+    }
+
+    function autoFillTargetReps(slot, defaultRepFill) {
+      const ex = findExerciseBySlot(slot);
+      if (!ex) return;
+      const setsCount = getWorkingSetsCount(ex, state.week);
+      const log = getOrCreateLog(state.cycle, state.week, state.day, ex);
+      for (let i = 0; i < setsCount; i++) {
+        log.sets[i] = defaultRepFill;
+        log.done[i] = true;
+      }
+      saveState();
+      renderWorkout();
+      startRestTimer(ex.defaultRest, ex.name);
+      queueSingleEntryPush(state.cycle, state.week, state.day, ex);
+    }
+
+    function togglePlateDrawer(slot) {
+      const key = getLogKey(state.cycle, state.week, state.day, slot);
+      state.openPlateDrawers[key] = !state.openPlateDrawers[key];
+      renderWorkout();
+    }
+
+    // =========================================================================
+    // 7. WAVE & RULES TAB (EDITABLE C1 W1 BASELINES + STEP-LOADING TABLE)
+    // =========================================================================
+    function handleBaseWeightEdit(liftId, val) {
+      const parsed = parseFloat(val);
+      if (isNaN(parsed) || parsed <= 0) return;
+      state.baseWeights[liftId] = Math.round(parsed * 10) / 10;
+      saveState();
+      applyPulledStartingWeights(state.baseWeights, true);
+      renderWaveTab();
+      pushStartingWeightsToSheet();
+    }
+
+    function renderWaveTab() {
+      const container = document.getElementById('view-wave');
+      if (!container) return;
+
+      const liftKeys = ['bench', 'deadlift', 'row', 'ohp', 'squat'];
+
+      const baselineInputsHTML = liftKeys.map(id => {
+        const lift = MAIN_LIFTS[id];
+        const currVal = state.baseWeights[id] ?? lift.c1w1;
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:9px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-main);">${lift.name}</div>
+              <div style="font-size:10.5px;color:var(--text-muted);">Step: +${lift.inc.toFixed(1)} kg/wk</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <input
+                type="number"
+                step="0.5"
+                inputmode="decimal"
+                class="mono"
+                style="width:66px;background:var(--bg-card);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:var(--text-main);font-size:13px;font-weight:700;text-align:right;outline:none;"
+                value="${currVal}"
+                onchange="handleBaseWeightEdit('${id}', this.value)"
+              />
+              <span class="unit-tag">kg</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const waveRowsHTML = liftKeys.map(id => {
+        const lift = MAIN_LIFTS[id];
+        const w1 = getPrescribedMainWeight(id, state.cycle, 1).toFixed(1);
+        const w2 = getPrescribedMainWeight(id, state.cycle, 2).toFixed(1);
+        const w3 = getPrescribedMainWeight(id, state.cycle, 3).toFixed(1);
+        const w4 = getPrescribedMainWeight(id, state.cycle, 4).toFixed(1);
+        const nextC = getPrescribedMainWeight(id, state.cycle + 1, 1).toFixed(1);
+        return `
+          <tr>
+            <td style="font-weight:700;">${lift.short}</td>
+            <td class="mono">${w1}</td>
+            <td class="mono">${w2}</td>
+            <td class="mono" style="color:#60a5fa;font-weight:700;">${w3}</td>
+            <td class="mono" style="color:#fbbf24;">${w4}</td>
+            <td class="mono" style="color:#34d399;">${nextC}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;">Cycle 1 Week 1 Starting Weights</div>
+              <div style="font-size:11px;color:var(--text-secondary);">Matches "Program & Wave Setup" tab in your Google Sheet</div>
+            </div>
+            <button class="tool-btn" onclick="pullStartingWeightsFromSheet(false)" title="Pull Starting Weights from Sheet">
+              ${ICONS.activity}<span>Pull from Sheet</span>
+            </button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${baselineInputsHTML}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13.5px;font-weight:700;">Cycle ${state.cycle} Step-Loading Wave (kg)</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Auto-calculated from your Cycle 1 baseline weights</div>
+          <div style="overflow-x:auto;">
+            <table class="wave-table">
+              <thead>
+                <tr>
+                  <th>Main Lift</th>
+                  <th>Wk 1</th>
+                  <th>Wk 2</th>
+                  <th>Wk 3</th>
+                  <th>Deload</th>
+                  <th>C${state.cycle + 1} W1</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${waveRowsHTML}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;">Progression &amp; Fatigue Rules</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:var(--text-secondary);line-height:1.45;">
+            <div style="padding:9px 10px;background:var(--bg-elevated);border-radius:9px;border:1px solid var(--border);">
+              <strong style="color:var(--text-main);">1. Main Lifts Step-Loading:</strong> Wk 1 (6r @ RPE 7.5–8) → Wk 2 (5r @ RPE 8, +1 inc) → Wk 3 (4r @ RPE 8.5, +2 inc) → Wk 4 Deload (5r @ RPE 6.5–7, Wk 1 weight, -1 set). Next cycle starts at Wk 2 weight.
+            </div>
+            <div style="padding:9px 10px;background:var(--bg-elevated);border-radius:9px;border:1px solid var(--border);">
+              <strong style="color:var(--text-main);">2. Accessories Double Progression:</strong> Keep weight locked until hitting the top of the rep range on ALL sets with clean form. Then increase load (+2 kg DB / +2.5 kg bar) and restart at the bottom of the rep range.
+            </div>
+            <div style="padding:9px 10px;background:var(--bg-elevated);border-radius:9px;border:1px solid var(--border);">
+              <strong style="color:var(--text-main);">3. Missed Reps / Fatigue:</strong> Miss 1 rep on last set → hold same weight next session. Miss multiple reps or hit RPE 10 → reduce load by 5–10% next workout.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. e1RM CHARTS & STRENGTH ANALYTICS TAB
+    // =========================================================================
+    function handleTested1RMChange(liftId, val) {
+      const parsed = parseFloat(val);
+      if (isNaN(parsed) || parsed <= 0) return;
+      state.tested1RM[liftId] = Math.round(parsed * 10) / 10;
+      saveState();
+      renderAnalyticsTab();
+    }
+
+    function renderAnalyticsTab() {
+      const container = document.getElementById('view-analytics');
+      if (!container) return;
+
+      const liftKeys = ['bench', 'deadlift', 'row', 'ohp', 'squat'];
+
+      const cardsHTML = liftKeys.map(id => {
+        const lift = MAIN_LIFTS[id];
+        const tested = Number(state.tested1RM[id]) || 0;
+        const bestEst = getBestLoggedE1RM(id);
+        const w3Peak = getPrescribedMainWeight(id, state.cycle, 3);
+        const estPeak1RM = calculateE1RM(w3Peak, parseInt(lift.waves[3].reps, 10) || 4);
+        const display1RM = bestEst > 0 ? bestEst : estPeak1RM;
+        const diff = Math.round((display1RM - tested) * 10) / 10;
+
+        // Build 6-cycle mini bar chart
+        const cycleBars = [1, 2, 3, 4, 5, 6].map(c => {
+          const loggedC = getBestLoggedE1RM(id, c);
+          const projC = calculateE1RM(getPrescribedMainWeight(id, c, 3), parseInt(lift.waves[3].reps, 10) || 4);
+          const val = loggedC > 0 ? loggedC : projC;
+          const maxScale = calculateE1RM(getPrescribedMainWeight(id, 6, 3), 4) * 1.05 || 200;
+          const heightPct = Math.min(100, Math.max(18, Math.round((val / maxScale) * 100)));
+          const isLogged = loggedC > 0;
+          return `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <span class="mono" style="font-size:9.5px;color:${isLogged ? '#34d399' : 'var(--text-muted)'};">${Math.round(val)}</span>
+              <div style="width:100%;height:54px;background:var(--bg-card);border-radius:6px;display:flex;align-items:flex-end;padding:2px;">
+                <div style="width:100%;height:${heightPct}%;background:${isLogged ? 'var(--emerald)' : 'var(--blue)'};border-radius:4px;opacity:${isLogged ? '1' : '0.55'};"></div>
+              </div>
+              <span class="mono" style="font-size:9.5px;color:var(--text-secondary);">C${c}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;">
+              <div>
+                <div style="font-size:14px;font-weight:700;">${lift.name}</div>
+                <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">
+                  ${bestEst > 0 ? 'Best Logged e1RM' : `Projected C${state.cycle} Peak e1RM`}:
+                  <strong class="mono" style="color:var(--text-main);">${display1RM.toFixed(1)} kg</strong>
+                  <span class="mono" style="color:${diff >= 0 ? 'var(--emerald)' : 'var(--amber)'};">(${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg vs PR)</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:4px 7px;">
+                <span style="font-size:9.5px;font-weight:700;color:var(--text-muted);">PR</span>
+                <input
+                  type="number"
+                  step="0.5"
+                  inputmode="decimal"
+                  class="mono"
+                  style="width:46px;background:transparent;border:none;color:var(--text-main);font-size:12px;font-weight:700;text-align:right;outline:none;"
+                  value="${tested}"
+                  onchange="handleTested1RMChange('${id}', this.value)"
+                />
+                <span style="font-size:9.5px;color:var(--text-muted);">kg</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:6px;padding:8px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;">
+              ${cycleBars}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="card">
+          <div style="font-size:13.5px;font-weight:700;">Estimated 1RM (Epley Formula)</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">
+            Green bars = actual logged sessions • Blue bars = projected Cycle 1–6 peak e1RM
+          </div>
+        </div>
+        ${cardsHTML}
+      `;
+    }
+
+    // =========================================================================
+    // 9. TWO-WAY GOOGLE SHEETS SYNC (AUTO-PUSH LOGS + PULL STARTING WEIGHTS)
+    // =========================================================================
+    const APPS_SCRIPT_CODE = `// ============================================================================
+// 4-DAY STRENGTH & ARM HYPERTROPHY TRACKER — GOOGLE APPS SCRIPT (2-WAY SYNC)
+// ============================================================================
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'pull';
+    const cycleNum = parseInt((e && e.parameter && e.parameter.cycle) || '1', 10);
+
+    // 1. Read Cycle 1 Week 1 Starting Weights from "Program & Wave Setup"
+    const setupSheet = ss.getSheetByName('Program & Wave Setup');
+    const startingWeights = {};
+    if (setupSheet) {
+      const data = setupSheet.getRange(1, 1, 25, 10).getValues();
+      for (let r = 0; r < data.length; r++) {
+        for (let c = 0; c < data[r].length - 1; c++) {
+          const cell = String(data[r][c] || '').toLowerCase();
+          const nextVal = parseFloat(String(data[r][c + 1] || '').replace(/[^0-9.]/g, ''));
+          if (!isNaN(nextVal) && nextVal > 0) {
+            if (cell.includes('bench press')) startingWeights.bench = nextVal;
+            else if (cell.includes('deadlift')) startingWeights.deadlift = nextVal;
+            else if (cell.includes('pendlay row')) startingWeights.row = nextVal;
+            else if (cell.includes('overhead press')) startingWeights.ohp = nextVal;
+            else if (cell.includes('back squat')) startingWeights.squat = nextVal;
+          }
+        }
+      }
+    }
+
+    // 2. Read Logged Sets from "Cycle X (Wks ...)"
+    const entries = [];
+    if (action === 'pull') {
+      const targetPrefix = 'Cycle ' + cycleNum;
+      const sheet = ss.getSheets().find(s => s.getName().indexOf(targetPrefix) === 0);
+      if (sheet) {
+        const lastRow = sheet.getLastRow();
+        if (lastRow >= 7) {
+          const headerRow = sheet.getRange(6, 1, 1, 14).getValues()[0];
+          let wtCol = 5;
+          for (let c = 0; c < headerRow.length; c++) {
+            if (String(headerRow[c] || '').toLowerCase().indexOf('actual wt') !== -1) {
+              wtCol = c + 1;
+              break;
+            }
+          }
+
+          const rows = sheet.getRange(7, 1, lastRow - 6, 14).getValues();
+          let currentWeek = 1;
+          let currentDay = 'upperA';
+
+          for (let r = 0; r < rows.length; r++) {
+            const colA = String(rows[r][0] || '').trim();
+            const colB = String(rows[r][1] || '').trim();
+            const joined = (colA + ' ' + colB).toLowerCase();
+
+            const wkMatch = joined.match(/week\\s*(\\d)/i);
+            if (wkMatch) {
+              currentWeek = parseInt(wkMatch[1], 10);
+              continue;
+            }
+            if (joined.indexOf('day 1:') !== -1 || joined.indexOf('upper a') !== -1) {
+              currentDay = 'upperA';
+              continue;
+            }
+            if (joined.indexOf('day 2:') !== -1 || joined.indexOf('lower a') !== -1) {
+              currentDay = 'lowerA';
+              continue;
+            }
+            if (joined.indexOf('day 4:') !== -1 || joined.indexOf('upper b') !== -1) {
+              currentDay = 'upperB';
+              continue;
+            }
+            if (joined.indexOf('day 5:') !== -1 || joined.indexOf('lower b') !== -1) {
+              currentDay = 'lowerB';
+              continue;
+            }
+
+            if (/^[1-4][A-B]?$/i.test(colA)) {
+              const wtVal = rows[r][wtCol - 1];
+              const s1 = rows[r][wtCol];
+              const s2 = rows[r][wtCol + 1];
+              const s3 = rows[r][wtCol + 2];
+              const s4 = rows[r][wtCol + 3];
+              const rpeVal = rows[r][wtCol + 4];
+
+              entries.push({
+                week: currentWeek,
+                day: currentDay,
+                slot: colA.toUpperCase(),
+                weight: wtVal !== '' && wtVal !== null ? wtVal : '',
+                sets: [
+                  s1 !== '' && s1 !== null ? s1 : '',
+                  s2 !== '' && s2 !== null ? s2 : '',
+                  s3 !== '' && s3 !== null ? s3 : '',
+                  s4 !== '' && s4 !== null ? s4 : ''
+                ],
+                rpe: rpeVal !== '' && rpeVal !== null ? rpeVal : ''
+              });
+            }
+          }
+        }
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'ok',
+      sheetName: ss.getName(),
+      startingWeights: startingWeights,
+      entries: entries
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // Update Starting Weights in "Program & Wave Setup" if provided
+    if (payload.action === 'updateStartingWeights' && payload.startingWeights) {
+      const setupSheet = ss.getSheetByName('Program & Wave Setup');
+      if (!setupSheet) throw new Error('Program & Wave Setup tab not found');
+      const data = setupSheet.getRange(1, 1, 25, 10).getValues();
+      const sw = payload.startingWeights;
+      let updatedWeights = 0;
+
+      for (let r = 0; r < data.length; r++) {
+        for (let c = 0; c < data[r].length - 1; c++) {
+          const cell = String(data[r][c] || '').toLowerCase();
+          let key = '';
+          if (cell.includes('bench press')) key = 'bench';
+          else if (cell.includes('deadlift')) key = 'deadlift';
+          else if (cell.includes('pendlay row')) key = 'row';
+          else if (cell.includes('overhead press')) key = 'ohp';
+          else if (cell.includes('back squat')) key = 'squat';
+
+          if (key && sw[key] !== undefined && !isNaN(parseFloat(sw[key]))) {
+            setupSheet.getRange(r + 1, c + 2).setValue(Number(sw[key]));
+            updatedWeights++;
+          }
+        }
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'ok',
+        updatedWeights: updatedWeights
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const cycleNum = parseInt(payload.cycle || '1', 10);
+    const entries = payload.entries || [];
+    const targetPrefix = 'Cycle ' + cycleNum;
+    const sheet = ss.getSheets().find(s => s.getName().indexOf(targetPrefix) === 0);
+    if (!sheet) throw new Error('Sheet not found for ' + targetPrefix);
+
+    const lastRow = sheet.getLastRow();
+    const headerRow = sheet.getRange(6, 1, 1, 14).getValues()[0];
+    let wtCol = 5;
+    for (let c = 0; c < headerRow.length; c++) {
+      if (String(headerRow[c] || '').toLowerCase().indexOf('actual wt') !== -1) {
+        wtCol = c + 1;
+        break;
+      }
+    }
+
+    const rows = sheet.getRange(7, 1, lastRow - 6, 3).getValues();
+    let currentWeek = 1;
+    let currentDay = 'upperA';
+    const rowMap = {};
+
+    for (let r = 0; r < rows.length; r++) {
+      const colA = String(rows[r][0] || '').trim();
+      const colB = String(rows[r][1] || '').trim();
+      const joined = (colA + ' ' + colB).toLowerCase();
+
+      const wkMatch = joined.match(/week\\s*(\\d)/i);
+      if (wkMatch) {
+        currentWeek = parseInt(wkMatch[1], 10);
+        continue;
+      }
+      if (joined.indexOf('day 1:') !== -1 || joined.indexOf('upper a') !== -1) {
+        currentDay = 'upperA';
+        continue;
+      }
+      if (joined.indexOf('day 2:') !== -1 || joined.indexOf('lower a') !== -1) {
+        currentDay = 'lowerA';
+        continue;
+      }
+      if (joined.indexOf('day 4:') !== -1 || joined.indexOf('upper b') !== -1) {
+        currentDay = 'upperB';
+        continue;
+      }
+      if (joined.indexOf('day 5:') !== -1 || joined.indexOf('lower b') !== -1) {
+        currentDay = 'lowerB';
+        continue;
+      }
+
+      if (/^[1-4][A-B]?$/i.test(colA)) {
+        rowMap[currentWeek + '_' + currentDay + '_' + colA.toUpperCase()] = r + 7;
+      }
+    }
+
+    let updatedCount = 0;
+    entries.forEach(entry => {
+      const key = entry.week + '_' + entry.day + '_' + String(entry.slot).toUpperCase();
+      const sheetRow = rowMap[key];
+      if (!sheetRow) return;
+
+      const s = entry.sets || ['', '', '', ''];
+      const values = [[
+        entry.weight !== '' ? Number(entry.weight) : '',
+        s[0] !== '' ? Number(s[0]) : '',
+        s[1] !== '' ? Number(s[1]) : '',
+        s[2] !== '' ? Number(s[2]) : '',
+        s[3] !== '' ? Number(s[3]) : '',
+        entry.rpe !== '' ? Number(entry.rpe) : ''
+      ]];
+      sheet.getRange(sheetRow, wtCol, 1, 6).setValues(values);
+      updatedCount++;
+    });
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'ok',
+      updated: updatedCount
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    function queueSingleEntryPush(cycleNum, weekNum, dayKey, ex) {
+      clearTimeout(syncQueueTimer);
+      syncQueueTimer = setTimeout(() => {
+        pushSingleEntry(cycleNum, weekNum, dayKey, ex);
+      }, 900);
+    }
+
+    async function pushStartingWeightsToSheet() {
+      const url = getSyncUrl();
+      if (!url) return;
+
+      setSyncStatus('busy', 'Syncing...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStartingWeights',
+            startingWeights: state.baseWeights
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setSyncStatus('ok', 'Auto-Push On');
+          addSyncLog('Pushed starting weights to Program & Wave Setup');
+          showToast('Saved starting weights to Google Sheet');
+        } else {
+          setSyncStatus('err', 'Sync Error');
+          showToast(data.message || 'Deploy New Version in Apps Script to push weights');
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Offline / CORS');
+        showToast('Network error pushing starting weights');
+      }
+    }
+
+    async function pushSingleEntry(cycleNum, weekNum, dayKey, ex) {
+      const url = getSyncUrl();
+      if (!url) return;
+
+      const log = getOrCreateLog(cycleNum, weekNum, dayKey, ex);
+      const hasAnyData = log.weight !== '' || log.rpe !== '' || log.sets.some(s => s !== '');
+      if (!hasAnyData) return;
+
+      setSyncStatus('busy', 'Syncing...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            cycle: cycleNum,
+            entries: [{
+              week: weekNum,
+              day: dayKey,
+              slot: ex.slot,
+              weight: log.weight,
+              sets: log.sets,
+              rpe: log.rpe
+            }]
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setSyncStatus('ok', 'Auto-Push On');
+          addSyncLog(`Pushed C${cycleNum} W${weekNum} ${ex.name}`);
+        } else {
+          setSyncStatus('err', 'Sync Error');
+          addSyncLog(`Push failed: ${data.message || 'Unknown error'}`);
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Offline / CORS');
+        addSyncLog(`Network error pushing ${ex.name}`);
+      }
+    }
+
+    async function pushCycleToSheet(cycleNum) {
+      const url = getSyncUrl();
+      if (!url) return;
+
+      const entries = [];
+      for (let w = 1; w <= 4; w++) {
+        for (const [dayKey, prog] of Object.entries(PROGRAMS)) {
+          for (const ex of prog.exercises) {
+            const log = state.logs[getLogKey(cycleNum, w, dayKey, ex.slot)];
+            if (!log) continue;
+            const hasAny = log.weight !== '' || log.rpe !== '' || log.sets.some(s => s !== '');
+            if (hasAny) {
+              entries.push({
+                week: w,
+                day: dayKey,
+                slot: ex.slot,
+                weight: log.weight,
+                sets: log.sets,
+                rpe: log.rpe
+              });
+            }
+          }
+        }
+      }
+
+      if (entries.length === 0) {
+        showToast(`No sets logged yet in Cycle ${cycleNum}`);
+        return;
+      }
+
+      setSyncStatus('busy', 'Pushing...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ cycle: cycleNum, entries })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setSyncStatus('ok', 'Auto-Push On');
+          addSyncLog(`Pushed ${entries.length} exercises for Cycle ${cycleNum}`);
+          showToast(`Pushed Cycle ${cycleNum} (${entries.length} lifts) to Sheet`);
+        } else {
+          setSyncStatus('err', 'Sync Error');
+          showToast(`Sync error: ${data.message || 'Check Apps Script'}`);
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Offline / CORS');
+        showToast('Could not reach Google Sheet (check network/tracking protection)');
+      }
+    }
+
+    function applyPulledStartingWeights(weightsObj, silent = false) {
+      if (!weightsObj || typeof weightsObj !== 'object') return false;
+      let changed = false;
+      const summary = [];
+
+      for (const id of ['bench', 'deadlift', 'row', 'ohp', 'squat']) {
+        const val = parseFloat(weightsObj[id]);
+        if (!isNaN(val) && val > 0) {
+          state.baseWeights[id] = Math.round(val * 10) / 10;
+          summary.push(`${id}: ${state.baseWeights[id]}kg`);
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        // Update uncompleted main lift weights across all cycles & weeks so new baselines show immediately
+        for (let c = 1; c <= 6; c++) {
+          for (let w = 1; w <= 4; w++) {
+            for (const [dayKey, prog] of Object.entries(PROGRAMS)) {
+              for (const ex of prog.exercises) {
+                if (ex.type !== 'main') continue;
+                const key = getLogKey(c, w, dayKey, ex.slot);
+                const existing = state.logs[key];
+                const hasDoneSets = existing && existing.done && existing.done.some(Boolean);
+                if (!hasDoneSets) {
+                  const prescribed = String(getPrescribedMainWeight(ex.liftId, c, w));
+                  if (existing) {
+                    existing.weight = prescribed;
+                  }
+                }
+              }
+            }
+          }
+        }
+        saveState();
+        if (!silent) {
+          showToast(`Updated: ${summary.join(', ')}`);
+        }
+      }
+      return changed;
+    }
+
+    async function pullStartingWeightsFromSheet(silent = false) {
+      const url = getSyncUrl();
+      if (!url) return;
+
+      if (!silent) setSyncStatus('busy', 'Pulling...');
+      try {
+        const res = await fetch(`${url}?action=startingWeights&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === 'ok' && data.startingWeights) {
+          const ok = applyPulledStartingWeights(data.startingWeights, silent);
+          setSyncStatus('ok', 'Auto-Push On');
+          if (ok) {
+            addSyncLog('Synced starting weights from Program & Wave Setup');
+            renderCurrentTab();
+          } else if (!silent) {
+            showToast('Sheet returned old format — deploy New Version in Apps Script');
+          }
+        } else if (!silent) {
+          setSyncStatus('err', 'Sync Error');
+          showToast(data.message || 'Could not read starting weights');
+        }
+      } catch (err) {
+        if (!silent) {
+          setSyncStatus('err', 'Offline / CORS');
+          showToast('Network error pulling starting weights');
+        }
+      }
+    }
+
+    async function pullCycleFromSheet(cycleNum) {
+      const url = getSyncUrl();
+      if (!url) return;
+
+      setSyncStatus('busy', 'Pulling...');
+      try {
+        const res = await fetch(`${url}?action=pull&cycle=${cycleNum}&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status !== 'ok') {
+          setSyncStatus('err', 'Sync Error');
+          showToast(`Pull error: ${data.message || 'Unknown error'}`);
+          return;
+        }
+
+        if (data.startingWeights) {
+          applyPulledStartingWeights(data.startingWeights, true);
+        }
+
+        let appliedCount = 0;
+        if (Array.isArray(data.entries)) {
+          data.entries.forEach(item => {
+            const prog = PROGRAMS[item.day];
+            if (!prog) return;
+            const ex = prog.exercises.find(e => e.slot === String(item.slot).toUpperCase());
+            if (!ex) return;
+
+            const log = getOrCreateLog(cycleNum, item.week, item.day, ex);
+            if (item.weight !== '' && !isNaN(parseFloat(item.weight))) {
+              log.weight = String(parseFloat(item.weight));
+            }
+            if (item.rpe !== '' && !isNaN(parseFloat(item.rpe))) {
+              log.rpe = String(parseFloat(item.rpe));
+            }
+            if (Array.isArray(item.sets)) {
+              for (let i = 0; i < 4; i++) {
+                const rawRep = item.sets[i];
+                const repNum = parseInt(rawRep, 10);
+                // Guardrail: reject decimals or out-of-range weights (> 40) from entering rep cells
+                if (rawRep !== '' && !String(rawRep).includes('.') && !isNaN(repNum) && repNum >= 1 && repNum <= 40) {
+                  log.sets[i] = String(repNum);
+                  log.done[i] = true;
+                } else {
+                  log.sets[i] = '';
+                  log.done[i] = false;
+                }
+              }
+            }
+            appliedCount++;
+          });
+        }
+
+        saveState();
+        setSyncStatus('ok', 'Auto-Push On');
+        addSyncLog(`Pulled Cycle ${cycleNum} (${appliedCount} exercises) & Setup weights`);
+        renderCurrentTab();
+        showToast(`Pulled Cycle ${cycleNum} (${appliedCount} lifts) from Sheet`);
+      } catch (err) {
+        setSyncStatus('err', 'Offline / CORS');
+        showToast('Could not pull from Google Sheet');
+      }
+    }
+
+    async function saveAndTestSyncUrl() {
+      const input = document.getElementById('sync-url-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val.startsWith('https://script.google.com/')) {
+        showToast('Please enter a valid Google Apps Script /exec URL');
+        return;
+      }
+      localStorage.setItem(SYNC_URL_KEY, val);
+      setSyncStatus('busy', 'Testing...');
+      try {
+        const res = await fetch(`${val}?action=startingWeights&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setSyncStatus('ok', 'Auto-Push On');
+          addSyncLog(`Connected to ${data.sheetName || 'Google Sheet'}`);
+          showToast(`Connected to ${data.sheetName || 'Google Sheet'}`);
+          if (data.startingWeights) {
+            applyPulledStartingWeights(data.startingWeights, true);
+          }
+          renderSyncTab();
+        } else {
+          setSyncStatus('err', 'Script Error');
+          showToast(`Script error: ${data.message || 'Check permissions'}`);
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Offline / CORS');
+        showToast('Connection blocked — check Firefox Tracking Protection');
+      }
+    }
+
+    function resetLocalCacheAndSync() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.logs = {};
+      state.baseWeights = {
+        bench: 80.0,
+        deadlift: 140.0,
+        row: 70.0,
+        ohp: 50.0,
+        squat: 110.0
+      };
+      saveState();
+      showToast('Local cache cleared — syncing with Sheet...');
+      pullStartingWeightsFromSheet(false);
+    }
+
+    function copyAppsScriptCode() {
+      const area = document.getElementById('apps-script-textarea');
+      if (!area) return;
+      area.select();
+      area.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Code.gs copied to clipboard');
+      } catch (e) {
+        showToast('Select all and copy manually');
+      }
+    }
+
+    function renderSyncTab() {
+      const container = document.getElementById('view-sync');
+      if (!container) return;
+
+      const currentUrl = getSyncUrl();
+      const logsHTML = state.syncLogs.length
+        ? state.syncLogs.map(l => `<div class="mono">${l}</div>`).join('')
+        : `<div style="color:var(--text-muted);">No sync events recorded yet this session.</div>`;
+
+      container.innerHTML = `
+        <div class="card">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:4px;">Google Sheets Web App Connection</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:10px;">
+            Your Web App URL is pre-configured. Sets push automatically 0.9s after logging.
+          </div>
+          <input id="sync-url-input" type="url" class="url-input mono" value="${currentUrl}" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;">
+            <button class="btn-primary" onclick="saveAndTestSyncUrl()">
+              ${ICONS.activity}<span>Save &amp; Test</span>
+            </button>
+            <button class="btn-secondary" onclick="pushCycleToSheet(state.cycle)">
+              ${ICONS.uploadCloud}<span>Push Cycle ${state.cycle}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:4px;">Pull &amp; Cache Controls (Sheet → App)</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:10px;">
+            Pull logged sets and starting weights from Google Sheets without overwriting unlogged items.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn-secondary" onclick="pullCycleFromSheet(state.cycle)">
+              ${ICONS.activity}<span>Pull Cycle ${state.cycle} &amp; Starting Weights from Sheet</span>
+            </button>
+            <button class="btn-secondary" onclick="resetLocalCacheAndSync()">
+              <span>Reset Local Cache &amp; Re-Sync Weights</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Sync Activity Log</div>
+          <div class="sync-log-box">${logsHTML}</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">Google Apps Script (Code.gs)</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);">Extensions → Apps Script → Deploy → Manage deployments → New version</div>
+            </div>
+            <button class="tool-btn" onclick="copyAppsScriptCode()">
+              ${ICONS.copy}<span>Copy</span>
+            </button>
+          </div>
+          <textarea id="apps-script-textarea" class="code-area mono" rows="10" readonly>${APPS_SCRIPT_CODE}</textarea>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. FLOATING COUNTDOWN REST TIMER
+    // =========================================================================
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const bar = document.getElementById('rest-bar');
+      const disp = document.getElementById('timer-display');
+      const lbl = document.getElementById('timer-ex-label');
+      const pauseBtn = document.getElementById('timer-pause-btn');
+      if (!bar || !disp) return;
+
+      disp.textContent = formatSeconds(timerState.remaining);
+      if (lbl) lbl.textContent = `Rest • ${timerState.label}`;
+      if (pauseBtn) {
+        pauseBtn.innerHTML = timerState.running ? ICONS.pause : ICONS.play;
+      }
+    }
+
+    function startRestTimer(seconds, label = 'Rest Timer') {
+      clearInterval(timerState.intervalId);
+      timerState.total = seconds;
+      timerState.remaining = seconds;
+      timerState.label = label;
+      timerState.running = true;
+
+      const bar = document.getElementById('rest-bar');
+      if (bar) bar.classList.remove('hidden');
+      updateTimerUI();
+
+      timerState.intervalId = setInterval(() => {
+        if (!timerState.running) return;
+        timerState.remaining--;
+        updateTimerUI();
+        if (timerState.remaining <= 0) {
+          clearInterval(timerState.intervalId);
+          timerState.running = false;
+          updateTimerUI();
+          showToast('Rest complete — ready for next set!');
+          if (navigator.vibrate) {
+            try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+          }
+        }
+      }, 1000);
+    }
+
+    function adjustTimer(delta) {
+      timerState.remaining = Math.max(0, timerState.remaining + delta);
+      updateTimerUI();
+    }
+
+    function toggleTimerPause() {
+      timerState.running = !timerState.running;
+      updateTimerUI();
+    }
+
+    function resetActiveTimer() {
+      timerState.remaining = timerState.total;
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      clearInterval(timerState.intervalId);
+      timerState.running = false;
+      const bar = document.getElementById('rest-bar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      const cycleSel = document.getElementById('cycle-select');
+      const weekSel = document.getElementById('week-select');
+      if (cycleSel) cycleSel.value = String(state.cycle);
+      if (weekSel) weekSel.value = String(state.week);
+
+      document.querySelectorAll('.day-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.day === state.day);
+      });
+
+      updateHeaderSubtitle();
+      switchTab(state.tab || 'workout');
+
+      // Quietly sync starting weights from Google Sheet on startup without touching logged sets
+      pullStartingWeightsFromSheet(true);
+    });
+  </script>
+</body>
+</html>
