@@ -17,6 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
+    /* Theme & Design Tokens */
     :root {
       --bg-base: #0b0f17;
       --bg-surface: #131a27;
@@ -77,7 +78,7 @@
     .app-container {
       max-width: 540px;
       margin: 0 auto;
-      padding-bottom: calc(84px + var(--safe-bottom));
+      padding-bottom: calc(136px + var(--safe-bottom));
     }
 
     /* Sticky Header */
@@ -340,7 +341,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
     }
 
@@ -608,21 +609,22 @@
       padding: 2px 4px;
     }
 
+    /* 2x2 Mobile-Friendly Set Grid */
     .sets-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
 
     .set-cell {
       background: var(--bg-input);
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 5px 5px;
+      border-radius: 12px;
+      padding: 8px 8px 7px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      align-items: stretch;
+      gap: 6px;
       transition: all 0.15s ease;
     }
 
@@ -640,34 +642,133 @@
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .set-num {
-      font-size: 9.5px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     .set-cell.completed .set-num {
       color: #6ee7b7;
     }
 
-    .set-weight-tag {
+    .set-copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text-secondary);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+
+    .set-copy-btn:active {
+      border-color: var(--blue);
+      color: #2dd4bf;
+    }
+
+    .set-dual-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .set-mini-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 4px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .set-mini-box:focus-within {
+      border-color: var(--blue);
+    }
+
+    .set-mini-lbl {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .set-wt-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #2dd4bf;
       font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      padding: 1px 0;
+    }
+
+    .set-wt-input:focus {
+      outline: none;
+    }
+
+    .set-cell.completed .set-wt-input {
+      color: #6ee7b7;
+    }
+
+    .set-rpe-mini-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .set-rpe-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 0;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .set-rpe-pill.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: #2dd4bf;
+    }
+
+    .set-rpe-pill.active.rpe-10 {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    .autoreg-badge {
       font-size: 10px;
       font-weight: 700;
       color: #2dd4bf;
-      background: rgba(20, 184, 166, 0.12);
-      border-radius: 5px;
-      padding: 1px 5px;
+      background: rgba(20, 184, 166, 0.1);
+      border: 1px solid rgba(20, 184, 166, 0.28);
+      border-radius: 6px;
+      padding: 2px 7px;
     }
 
-    .set-cell.completed .set-weight-tag {
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.18);
+    .autoreg-badge.ease {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
     }
 
     .rep-input {
@@ -676,10 +777,10 @@
       border: none;
       color: var(--text-main);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 800;
       text-align: center;
-      padding: 2px 0;
+      padding: 1px 0;
     }
 
     .rep-input:focus {
@@ -688,17 +789,17 @@
 
     .set-check-btn {
       width: 100%;
-      height: 30px;
-      border-radius: 7px;
+      height: 36px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
-      color: var(--text-secondary);
+      color: var(--text-main);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       cursor: pointer;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       transition: all 0.12s ease;
     }
@@ -1539,7 +1640,7 @@
         <span>Routines &amp; App Settings</span>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px;">
         <button type="button" class="day-pill active" id="subtab-btn-routines" onclick="switchSettingsSubtab('routines')">
           <div class="day-pill-top">Routines</div>
           <div class="day-pill-sub">Switch &amp; Edit</div>
@@ -1547,6 +1648,10 @@
         <button type="button" class="day-pill" id="subtab-btn-guide" onclick="switchSettingsSubtab('guide')">
           <div class="day-pill-top">Periodization</div>
           <div class="day-pill-sub">Style Guide</div>
+        </button>
+        <button type="button" class="day-pill" id="subtab-btn-autoreg" onclick="switchSettingsSubtab('autoreg')">
+          <div class="day-pill-top">Autoreg</div>
+          <div class="day-pill-sub">How It Works</div>
         </button>
         <button type="button" class="day-pill" id="subtab-btn-forms" onclick="switchSettingsSubtab('forms')">
           <div class="day-pill-top">Forms / GIFs</div>
@@ -1560,6 +1665,7 @@
 
       <div id="settings-subtab-routines"></div>
       <div id="settings-subtab-guide" class="hidden"></div>
+      <div id="settings-subtab-autoreg" class="hidden"></div>
       <div id="settings-subtab-forms" class="hidden"></div>
       <div id="settings-subtab-app" class="hidden"></div>
     </section>
@@ -1602,7 +1708,7 @@
 
   <script>
     // =========================================================================
-    // 1. PWA MANIFEST & APP ICON GENERATOR (STANDALONE INSTALLABLE)
+    // 1. PWA MANIFEST & APP ICON SETUP
     // =========================================================================
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -1626,8 +1732,8 @@
     }
 
     function setupPWA(customLogoDataUrl = null) {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js?v=3').catch(() => {});
       }
       if (customLogoDataUrl) {
         document.getElementById('favicon-link').href = customLogoDataUrl;
@@ -1690,7 +1796,7 @@
     }
 
     // =========================================================================
-    // 2. PROGRAM DATA MODEL (4-DAY STRENGTH & ARM HYPERTROPHY TRACKER)
+    // 2. PROGRAM DATA MODEL & PERIODIZATION MODELS
     // =========================================================================
     const STORAGE_KEY = 'ironwave_tracker_v2';
 
@@ -1762,40 +1868,40 @@
         label: 'Day 1: Upper Push & Pull',
         focus: 'Bench + Lat Pulldown + Incline Press + Arms',
         exercises: [
-          { slot: '1', type: 'main', liftId: 'bench', name: 'Barbell Bench Press', rest: 180, cue: '' },
-          { slot: '2', type: 'acc', name: 'Lat Pulldown', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '' },
-          { slot: '3', type: 'acc', name: 'Incline Dumbbell Press', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '' },
-          { slot: '4', type: 'acc', name: 'Skullcrusher with EZ Bar', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true },
-          { slot: '5', type: 'acc', name: 'Incline Dumbbell Curls', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true }
+          { slot: '1', type: 'main', liftId: 'bench', name: 'Barbell Bench Press', rest: 180, cue: '', prKiBump: true },
+          { slot: '2', type: 'acc', name: 'Lat Pulldown', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', prKiBump: false },
+          { slot: '3', type: 'acc', name: 'Incline Dumbbell Press', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', prKiBump: false },
+          { slot: '4', type: 'acc', name: 'Skullcrusher with EZ Bar', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false },
+          { slot: '5', type: 'acc', name: 'Incline Dumbbell Curls', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false }
         ]
       },
       day2: {
         label: 'Day 2: Posterior & Back',
         focus: 'Deadlift + Pendlay Row + Leg Press',
         exercises: [
-          { slot: '1', type: 'main', liftId: 'deadlift', name: 'Conventional Deadlift', rest: 210, cue: '' },
-          { slot: '2', type: 'main', liftId: 'row', name: 'Pendlay Row', rest: 180, cue: '' },
-          { slot: '3', type: 'acc', name: 'Leg Press', sets: 3, reps: '10–12', topRep: 12, rpe: '8–9', rest: 120, cue: '' }
+          { slot: '1', type: 'main', liftId: 'deadlift', name: 'Conventional Deadlift', rest: 210, cue: '', prKiBump: true },
+          { slot: '2', type: 'main', liftId: 'row', name: 'Pendlay Row', rest: 180, cue: '', prKiBump: true },
+          { slot: '3', type: 'acc', name: 'Leg Press', sets: 3, reps: '10–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', prKiBump: false }
         ]
       },
       day3: {
         label: 'Day 3: Shoulders & Arms',
         focus: 'OHP + Incline Machine Press + Chest-Supported Row + Arms',
         exercises: [
-          { slot: '1', type: 'main', liftId: 'ohp', name: 'Barbell Overhead Press', rest: 180, cue: '' },
-          { slot: '2', type: 'acc', name: 'Incline Machine Press', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '' },
-          { slot: '3', type: 'acc', name: 'Chest-Supported Row', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '' },
-          { slot: '4', type: 'acc', name: 'Cable Tricep Pushdowns', sets: 3, reps: '10–15', topRep: 15, rpe: '9', rest: 90, cue: '', superset: true },
-          { slot: '5', type: 'acc', name: 'Hammer Curls', sets: 3, reps: '10–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true }
+          { slot: '1', type: 'main', liftId: 'ohp', name: 'Barbell Overhead Press', rest: 180, cue: '', prKiBump: true },
+          { slot: '2', type: 'acc', name: 'Incline Machine Press', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', prKiBump: false },
+          { slot: '3', type: 'acc', name: 'Chest-Supported Row', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', prKiBump: false },
+          { slot: '4', type: 'acc', name: 'Cable Tricep Pushdowns', sets: 3, reps: '10–15', topRep: 15, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false },
+          { slot: '5', type: 'acc', name: 'Hammer Curls', sets: 3, reps: '10–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false }
         ]
       },
       day4: {
         label: 'Day 4: Squat & Lower',
         focus: 'Squat + Lying/Seated Hamstring Curls + Dumbbell Curls',
         exercises: [
-          { slot: '1', type: 'main', liftId: 'squat', name: 'Barbell Back Squat', rest: 210, cue: '' },
-          { slot: '2', type: 'acc', name: 'Lying/Seated Hamstring Curls', sets: 3, reps: '10–15', topRep: 15, rpe: '8–9', rest: 90, cue: '' },
-          { slot: '3', type: 'acc', name: 'Dumbbell Curls', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '' }
+          { slot: '1', type: 'main', liftId: 'squat', name: 'Barbell Back Squat', rest: 210, cue: '', prKiBump: true },
+          { slot: '2', type: 'acc', name: 'Lying/Seated Hamstring Curls', sets: 3, reps: '10–15', topRep: 15, rpe: '8–9', rest: 90, cue: '', prKiBump: false },
+          { slot: '3', type: 'acc', name: 'Dumbbell Curls', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', prKiBump: false }
         ]
       }
     };
@@ -2100,7 +2206,7 @@
     }
 
     // =========================================================================
-    // 3. STATE MANAGEMENT & MULTI-ROUTINE ENGINE
+    // 3. STATE MANAGEMENT & SILENT AUTOREGULATION ENGINE
     // =========================================================================
     let state = {
       activeRoutineId: 'default_4day',
@@ -2109,6 +2215,12 @@
           id: 'default_4day',
           name: 'Zenkai Boost',
           periodization: 'reverse_pyramid',
+          autoregulation: {
+            enabled: true,
+            mode: 'balanced',
+            weekScaling: true,
+            baseNudge: true
+          },
           description: '4-Day Strength & Arm Hypertrophy split with reverse pyramid wave loading',
           days: JSON.parse(JSON.stringify(DEFAULT_DAYS))
         }
@@ -2216,6 +2328,13 @@
           }
           Object.values(state.routines).forEach(r => {
             if (!r.periodization) r.periodization = 'wave_3_1';
+            r.autoregulation = {
+              enabled: true,
+              mode: 'balanced',
+              weekScaling: true,
+              baseNudge: true,
+              ...(r.autoregulation || {})
+            };
           });
         }
       } catch (e) {
@@ -2378,19 +2497,237 @@
           initialWeight = +(Number(initialWeight) + 2.5).toFixed(2);
         }
 
+        const defaultRpe = parseFloat(String(rx.rpe).split(/[–-]/).pop()) || 8;
         state.logs[key] = {
           weight: initialWeight,
           rpe: '',
-          sets: Array.from({ length: 4 }, () => ({ reps: '', done: false })),
+          sets: Array.from({ length: 4 }, (_, sIdx) => ({
+            reps: '',
+            done: false,
+            weight: (rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined)
+              ? rx.setWeights[sIdx]
+              : initialWeight,
+            rpe: defaultRpe,
+            autoregNote: '',
+            autoregType: ''
+          })),
           dropWeight: ex.dropset ? (ex.dropWeight || '') : '',
           dropReps: '',
           updatedAt: null
         };
-      } else if (ex.dropset && state.logs[key].dropWeight === undefined) {
-        state.logs[key].dropWeight = ex.dropWeight || '';
-        state.logs[key].dropReps = '';
+      } else {
+        const defaultRpe = parseFloat(String(rx.rpe).split(/[–-]/).pop()) || 8;
+        const fallbackWt = rx.targetWeight !== null ? rx.targetWeight : (state.logs[key].weight ?? '');
+        state.logs[key].sets = (state.logs[key].sets || []).map((s, sIdx) => ({
+          reps: s && s.reps !== undefined ? s.reps : '',
+          done: !!(s && s.done),
+          weight: (s && s.weight !== '' && s.weight !== undefined)
+            ? s.weight
+            : ((rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined) ? rx.setWeights[sIdx] : fallbackWt),
+          rpe: (s && s.rpe !== '' && s.rpe !== undefined) ? Number(s.rpe) : defaultRpe,
+          autoregNote: (s && s.autoregNote) || '',
+          autoregType: (s && s.autoregType) || ''
+        }));
+        if (ex.dropset && state.logs[key].dropWeight === undefined) {
+          state.logs[key].dropWeight = ex.dropWeight || '';
+          state.logs[key].dropReps = '';
+        }
       }
       return state.logs[key];
+    }
+
+    const AUTOREG_MODES = {
+      balanced: {
+        id: 'balanced',
+        name: 'Balanced Strength (Default)',
+        short: 'Balanced',
+        description: 'Bumps +1 step on clean RPE ≤ 7 sets in early/mid sets, eases ~5% on RPE 10 grinds, and trims reps if high-RPE reps drop short.'
+      },
+      conservative: {
+        id: 'conservative',
+        name: 'Conservative / Recovery-First',
+        short: 'Conservative',
+        description: 'Prioritizes steady bar speed and joint recovery: holds prescribed weights on light sets and eases earlier/more noticeably on high RPE.'
+      },
+      aggressive: {
+        id: 'aggressive',
+        name: 'Progressive / Push-Load',
+        short: 'Push-Load',
+        description: 'More willing to bump weight by +1 step on smooth RPE ≤ 7.5 sets and nudge baseline weights up faster when lifts feel strong.'
+      }
+    };
+
+    function getRoutineAutoregConfig(routine = getActiveRoutine()) {
+      return {
+        enabled: true,
+        mode: 'balanced',
+        weekScaling: true,
+        baseNudge: true,
+        ...((routine && routine.autoregulation) || {})
+      };
+    }
+
+    function applyAutoregulationAfterSet(ex, rx, log, completedSetIdx) {
+      const doneSet = log.sets[completedSetIdx];
+      if (!doneSet || !doneSet.done) return;
+
+      const cfg = getRoutineAutoregConfig();
+      const repsNum = Number(doneSet.reps) || 0;
+      const wtNum = Number(doneSet.weight) || Number(log.weight) || 0;
+      const rpeNum = Number(doneSet.rpe) || 8;
+      const step = ex.type === 'main' && MAIN_LIFTS[ex.liftId] ? MAIN_LIFTS[ex.liftId].cycleStep : 2.5;
+      const targetRepNum = parseInt(String(rx.reps), 10) || (ex.topRep || 6);
+      const minAllowedReps = ex.type === 'main' ? 2 : 5;
+
+      if (!cfg.enabled) {
+        for (let i = completedSetIdx + 1; i < rx.sets; i++) {
+          if (log.sets[i]) {
+            log.sets[i].autoregNote = '';
+            log.sets[i].autoregType = '';
+          }
+        }
+        log.rpe = rpeNum;
+        return;
+      }
+
+      const weekNum = Number(state.week) || 1;
+      const useWeekScaling = cfg.weekScaling !== false;
+      const isDeloadWeek = useWeekScaling && (weekNum === 4 || !!rx.isDeload);
+      const isPeakWeek = useWeekScaling && (weekNum === 3 && !isDeloadWeek);
+      const isFinalWorkingSet = completedSetIdx >= rx.sets - 1;
+      const mode = cfg.mode || 'balanced';
+
+      if (cfg.baseNudge !== false && wtNum > 0 && repsNum > 0) {
+        const est1rm = calcEpley1RM(wtNum, repsNum);
+        const rpeFactor = rpeNum >= 10 ? 0.96 : rpeNum <= 7 ? 1.02 : 1.0;
+        const adjusted1rm = +(est1rm * rpeFactor).toFixed(1);
+        const maxRpeForBase = isPeakWeek ? 8.5 : (mode === 'aggressive' ? 9.5 : 9);
+
+        if (!isDeloadWeek && ex.type === 'main' && ex.liftId && rpeNum <= maxRpeForBase) {
+          const currentBase = Number(state.baseWeights[ex.liftId] || 0);
+          const impliedBase = Math.round((adjusted1rm * 0.75) / step) * step;
+          if (impliedBase > currentBase) {
+            state.baseWeights[ex.liftId] = impliedBase;
+          }
+        }
+      }
+
+      if (wtNum <= 0) return;
+
+      for (let i = completedSetIdx + 1; i < rx.sets; i++) {
+        const nextSet = log.sets[i];
+        if (!nextSet || nextSet.done) continue;
+
+        const baseNextReps = rx.isPyramid && rx.setRepsList && rx.setRepsList[i]
+          ? parseInt(String(rx.setRepsList[i]), 10)
+          : targetRepNum;
+        const prescribedNextWt = (rx.isPyramid && rx.setWeights && rx.setWeights[i] !== undefined)
+          ? rx.setWeights[i]
+          : Math.round(wtNum / step) * step;
+
+        const easeRpeThreshold = mode === 'conservative' ? 9 : 10;
+        const bumpRpeThreshold = mode === 'aggressive' ? 7.5 : 7;
+        const allowBump = mode === 'conservative'
+          ? false
+          : (mode === 'aggressive'
+            ? (!isDeloadWeek && (!useWeekScaling || !isPeakWeek))
+            : (!isDeloadWeek && !isPeakWeek && !isFinalWorkingSet));
+
+        if (isDeloadWeek) {
+          if (rpeNum >= 8.5) {
+            const eased = Math.max(20, Math.round((wtNum * 0.9) / step) * step);
+            nextSet.weight = eased;
+            nextSet.reps = Math.max(minAllowedReps, baseNextReps - 1);
+            nextSet.autoregNote = `Deload Eased ${eased}kg`;
+            nextSet.autoregType = 'ease';
+          } else {
+            nextSet.weight = prescribedNextWt;
+            nextSet.reps = baseNextReps;
+            nextSet.autoregNote = `Deload Hold ${prescribedNextWt}kg`;
+            nextSet.autoregType = 'good';
+          }
+        } else if (rpeNum >= easeRpeThreshold) {
+          const easeMult = mode === 'conservative' ? 0.92 : 0.95;
+          const eased = Math.max(20, Math.round((wtNum * easeMult) / step) * step);
+          nextSet.weight = eased;
+          if (repsNum < targetRepNum) {
+            nextSet.reps = Math.max(minAllowedReps, baseNextReps - 1);
+          }
+          nextSet.autoregNote = `Eased ${eased}kg (RPE ${rpeNum})`;
+          nextSet.autoregType = 'ease';
+        } else if (rpeNum <= bumpRpeThreshold && repsNum >= targetRepNum && allowBump) {
+          const bumped = Math.round((wtNum + step) / step) * step;
+          nextSet.weight = bumped;
+          nextSet.reps = baseNextReps;
+          nextSet.autoregNote = `Bumped ${bumped}kg (RPE ${rpeNum})`;
+          nextSet.autoregType = 'good';
+        } else if (repsNum > 0 && repsNum < targetRepNum && rpeNum >= 8.5) {
+          const held = Math.round(wtNum / step) * step;
+          nextSet.weight = held;
+          nextSet.reps = Math.max(minAllowedReps, Math.min(baseNextReps, repsNum));
+          nextSet.autoregNote = `Adjusted ${held}kg × ${nextSet.reps}`;
+          nextSet.autoregType = 'ease';
+        } else {
+          const held = prescribedNextWt;
+          nextSet.weight = held;
+          nextSet.reps = baseNextReps;
+          nextSet.autoregNote = isPeakWeek ? `Peak Hold ${held}kg` : `Matched ${held}kg`;
+          nextSet.autoregType = 'good';
+        }
+      }
+      log.rpe = rpeNum;
+    }
+
+    function updateSetWeight(exIdx, setIdx, val) {
+      const log = getOrCreateLog(state.cycle, state.week, state.day, exIdx);
+      const parsed = val === '' ? '' : Math.max(0, Number(val));
+      log.sets[setIdx].weight = parsed;
+      log.sets[setIdx].autoregNote = '';
+      log.sets[setIdx].autoregType = '';
+      if (setIdx === 0 && parsed !== '') {
+        log.weight = parsed;
+      }
+      if (log.sets[setIdx].done) {
+        const days = getActiveDays();
+        const ex = days[state.day].exercises[exIdx];
+        const rx = getPrescription(ex, state.cycle, state.week);
+        applyAutoregulationAfterSet(ex, rx, log, setIdx);
+      }
+      log.updatedAt = new Date().toISOString();
+      saveState();
+      renderWorkout();
+    }
+
+    function selectSetRPE(exIdx, setIdx, rpeVal) {
+      const log = getOrCreateLog(state.cycle, state.week, state.day, exIdx);
+      log.sets[setIdx].rpe = Number(rpeVal);
+      log.rpe = Number(rpeVal);
+      if (log.sets[setIdx].done) {
+        const days = getActiveDays();
+        const ex = days[state.day].exercises[exIdx];
+        const rx = getPrescription(ex, state.cycle, state.week);
+        applyAutoregulationAfterSet(ex, rx, log, setIdx);
+      }
+      log.updatedAt = new Date().toISOString();
+      saveState();
+      renderWorkout();
+    }
+
+    function copyPreviousSet(exIdx, setIdx) {
+      if (setIdx <= 0) return;
+      const log = getOrCreateLog(state.cycle, state.week, state.day, exIdx);
+      const prev = log.sets[setIdx - 1];
+      const curr = log.sets[setIdx];
+      if (!prev || !curr) return;
+      if (prev.weight !== '' && prev.weight !== undefined) curr.weight = prev.weight;
+      if (prev.reps !== '' && prev.reps !== undefined) curr.reps = prev.reps;
+      if (prev.rpe !== '' && prev.rpe !== undefined) curr.rpe = prev.rpe;
+      curr.autoregNote = '';
+      curr.autoregType = '';
+      log.updatedAt = new Date().toISOString();
+      saveState();
+      renderWorkout();
+      showToast(`Copied Set ${setIdx} to Set ${setIdx + 1}`);
     }
 
     // =========================================================================
@@ -2596,40 +2933,74 @@
         const weightDisplay = log.weight !== '' && log.weight !== undefined ? log.weight : '';
         const stepSize = isMain ? (MAIN_LIFTS[ex.liftId].cycleStep) : 2.5;
 
+        const autoregNotesHtml = log.sets
+          .slice(0, rx.sets)
+          .map(s => s && s.autoregNote
+            ? `<span class="autoreg-badge ${s.autoregType === 'ease' ? 'ease' : ''}">${s.autoregNote}</span>`
+            : '')
+          .filter(Boolean)
+          .join('');
+
         const setsHtml = [0, 1, 2, 3].map(sIdx => {
-          const setObj = log.sets[sIdx] || { reps: '', done: false };
+          const setObj = log.sets[sIdx] || { reps: '', done: false, weight: weightDisplay, rpe: 8 };
           const isExtraSlot = sIdx >= rx.sets;
-          const setWeight = rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined
-            ? rx.setWeights[sIdx]
-            : null;
+          const setWeightVal = (setObj.weight !== '' && setObj.weight !== undefined)
+            ? setObj.weight
+            : ((rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined) ? rx.setWeights[sIdx] : weightDisplay);
+          const setRpeVal = Number(setObj.rpe) || 8;
           const placeholderRep = rx.isPyramid && rx.setRepsList && rx.setRepsList[sIdx]
             ? rx.setRepsList[sIdx]
             : (isMain ? rx.reps : (ex.topRep || '10'));
+          const rpePills = [6, 7, 8, 9, 10].map(r => `
+            <button
+              type="button"
+              class="set-rpe-pill ${setRpeVal === r ? 'active' : ''} ${r === 10 ? 'rpe-10' : ''}"
+              onclick="selectSetRPE(${idx}, ${sIdx}, ${r})"
+              title="Set ${sIdx + 1} RPE ${r}"
+            >${r}</button>
+          `).join('');
 
           return `
             <div class="set-cell ${setObj.done ? 'completed' : ''} ${isExtraSlot ? 'warmup' : ''}" id="setcell-${idx}-${sIdx}">
               <div class="set-top-bar">
-                ${setWeight !== null
-                  ? `<span class="set-weight-tag">${setWeight}kg</span>`
-                  : `<span class="set-num">${isExtraSlot ? 'Opt ' + (sIdx + 1) : 'Set ' + (sIdx + 1)}</span>`
-                }
+                <span class="set-num">${isExtraSlot ? 'Opt ' + (sIdx + 1) : 'Set ' + (sIdx + 1)}</span>
+                ${sIdx > 0 ? `<button type="button" class="set-copy-btn" onclick="copyPreviousSet(${idx}, ${sIdx})" title="Copy Set ${sIdx} weight &amp; reps">↻ Same</button>` : `<span style="font-size:9.5px;color:var(--text-muted);font-weight:700;">RPE ${setRpeVal}</span>`}
               </div>
-              <input
-                type="number"
-                inputmode="numeric"
-                class="rep-input"
-                placeholder="${placeholderRep}"
-                value="${setObj.reps}"
-                aria-label="Set ${sIdx + 1} reps"
-                onchange="updateSetReps(${idx}, ${sIdx}, this.value)"
-              />
+              <div class="set-dual-inputs">
+                <div class="set-mini-box">
+                  <span class="set-mini-lbl">kg</span>
+                  <input
+                    type="number"
+                    inputmode="decimal"
+                    step="0.5"
+                    class="set-wt-input"
+                    placeholder="kg"
+                    value="${setWeightVal}"
+                    aria-label="Set ${sIdx + 1} weight kg"
+                    onchange="updateSetWeight(${idx}, ${sIdx}, this.value)"
+                  />
+                </div>
+                <div class="set-mini-box">
+                  <span class="set-mini-lbl">reps</span>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    class="rep-input"
+                    placeholder="${placeholderRep}"
+                    value="${setObj.reps}"
+                    aria-label="Set ${sIdx + 1} reps"
+                    onchange="updateSetReps(${idx}, ${sIdx}, this.value)"
+                  />
+                </div>
+              </div>
+              <div class="set-rpe-mini-row" aria-label="Set ${sIdx + 1} RPE">${rpePills}</div>
               <button
                 type="button"
                 class="set-check-btn"
                 onclick="toggleSetDone(${idx}, ${sIdx})"
                 aria-label="Mark Set ${sIdx + 1} done"
               >
-                ${setObj.done ? '✓ Done' : '✓'}
+                ${setObj.done ? '✓ Done' : '✓ Log Set'}
               </button>
             </div>
           `;
@@ -2694,10 +3065,11 @@
               >${exNote}</textarea>
             </div>
 
+            ${!rx.isPyramid ? `
             <div class="inputs-top-row">
               <div class="field-box">
                 <div class="field-label">
-                  <span>${rx.isPyramid ? '1RM Anchor (kg)' : 'Weight (kg)'}</span>
+                  <span>Weight (kg)</span>
                   ${rx.targetWeight !== null && Number(weightDisplay) !== rx.targetWeight
                     ? `<span style="color:#2dd4bf;cursor:pointer;" onclick="resetToTargetWeight(${idx})">Reset ${rx.targetWeight}</span>`
                     : ''}
@@ -2737,11 +3109,13 @@
                 />
               </div>
             </div>
+            ` : ''}
 
             <div class="sets-header">
               <span class="sets-label">Working Sets (${rx.sets} Prescribed)</span>
               <button type="button" class="fill-sets-btn" onclick="completeAllWorkingSets(${idx})">✓ Fill All (${rx.reps})</button>
             </div>
+            ${autoregNotesHtml ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">${autoregNotesHtml}</div>` : ''}
 
             <div class="sets-grid">${setsHtml}</div>
 
@@ -2800,25 +3174,39 @@
 
     function updateWeight(exIdx, val) {
       const log = getOrCreateLog(state.cycle, state.week, state.day, exIdx);
-      log.weight = val === '' ? '' : Number(val);
-      log.updatedAt = new Date().toISOString();
-      saveState();
-
+      const parsed = val === '' ? '' : Number(val);
+      log.weight = parsed;
       const days = getActiveDays();
       const ex = days[state.day].exercises[exIdx];
-      if (ex.type === 'main') {
-        const rx = getPrescription(ex, state.cycle, state.week);
-        const cardKey = `${state.activeRoutineId}_${state.day}_${exIdx}`;
-        const plateEl = document.getElementById(`plates-${cardKey}`);
-        if (plateEl) plateEl.innerHTML = renderPlateHTML(log.weight, rx);
+      const rx = getPrescription(ex, state.cycle, state.week);
+      if (parsed !== '') {
+        syncUncompletedSetsWeight(log, rx, parsed);
+      }
+      log.updatedAt = new Date().toISOString();
+      saveState();
+      renderWorkout();
+    }
+
+    function syncUncompletedSetsWeight(log, rx, newWeight) {
+      if (!log || !Array.isArray(log.sets) || rx.isPyramid) return;
+      for (let i = 0; i < rx.sets; i++) {
+        if (log.sets[i] && !log.sets[i].done) {
+          log.sets[i].weight = newWeight;
+          log.sets[i].autoregNote = '';
+          log.sets[i].autoregType = '';
+        }
       }
     }
 
     function stepWeight(exIdx, delta) {
       const log = getOrCreateLog(state.cycle, state.week, state.day, exIdx);
+      const days = getActiveDays();
+      const ex = days[state.day].exercises[exIdx];
+      const rx = getPrescription(ex, state.cycle, state.week);
       const current = Number(log.weight) || 0;
       const next = Math.max(0, +(current + delta).toFixed(2));
       log.weight = next;
+      syncUncompletedSetsWeight(log, rx, next);
       log.updatedAt = new Date().toISOString();
       saveState();
       renderWorkout();
@@ -2851,18 +3239,28 @@
     function updateSetReps(exIdx, setIdx, val) {
       const log = getOrCreateLog(state.cycle, state.week, state.day, exIdx);
       log.sets[setIdx].reps = val === '' ? '' : Number(val);
-      if (val !== '' && Number(val) > 0 && !log.sets[setIdx].done) {
-        log.sets[setIdx].done = true;
+      if (val !== '' && Number(val) > 0) {
         const days = getActiveDays();
         const ex = days[state.day].exercises[exIdx];
-        if (state.autoTimer) {
-          startTimer(ex.rest, ex.name);
+        const rx = getPrescription(ex, state.cycle, state.week);
+        if (!log.sets[setIdx].done) {
+          log.sets[setIdx].done = true;
+          if (state.autoTimer) {
+            startTimer(ex.rest, ex.name);
+          }
         }
+        applyAutoregulationAfterSet(ex, rx, log, setIdx);
       }
       log.updatedAt = new Date().toISOString();
+      const daysForPr = getActiveDays();
+      const exForPr = daysForPr[state.day].exercises[exIdx];
+      const prHit = checkAndAwardRepOrWeightPR(exForPr, exIdx, log);
       saveState();
       renderWorkout();
-      syncWorkoutCompletionToKi();
+      const kiMsg = syncWorkoutCompletionToKi();
+      if (prHit && !kiMsg) {
+        showToast(`🔥 ${prHit}! +0.5 Ki`);
+      }
     }
 
     function toggleSetDone(exIdx, setIdx) {
@@ -2873,21 +3271,37 @@
       const setObj = log.sets[setIdx];
 
       setObj.done = !setObj.done;
-      if (setObj.done && (setObj.reps === '' || setObj.reps === null)) {
-        const defaultRep = rx.isPyramid && rx.setRepsList && rx.setRepsList[setIdx]
-          ? Number(rx.setRepsList[setIdx])
-          : (ex.type === 'main' ? (parseInt(rx.reps, 10) || 6) : (ex.topRep || 10));
-        setObj.reps = defaultRep;
+      if (setObj.done) {
+        if (setObj.reps === '' || setObj.reps === null) {
+          const defaultRep = rx.isPyramid && rx.setRepsList && rx.setRepsList[setIdx]
+            ? Number(rx.setRepsList[setIdx])
+            : (ex.type === 'main' ? (parseInt(rx.reps, 10) || 6) : (ex.topRep || 10));
+          setObj.reps = defaultRep;
+        }
+        if (setObj.weight === '' || setObj.weight === undefined) {
+          setObj.weight = log.weight !== '' && log.weight !== undefined ? log.weight : (rx.targetWeight || '');
+        }
+        applyAutoregulationAfterSet(ex, rx, log, setIdx);
+      } else {
+        setObj.autoregNote = '';
+        setObj.autoregType = '';
       }
 
       if (setObj.done && state.autoTimer) {
         startTimer(ex.rest, ex.name);
       }
       log.updatedAt = new Date().toISOString();
+      let prHitToggle = null;
+      if (setObj.done) {
+        prHitToggle = checkAndAwardRepOrWeightPR(ex, exIdx, log);
+      }
       saveState();
       renderWorkout();
       if (setObj.done) {
-        syncWorkoutCompletionToKi();
+        const kiMsg = syncWorkoutCompletionToKi();
+        if (prHitToggle && !kiMsg) {
+          showToast(`🔥 ${prHitToggle}! +0.5 Ki`);
+        }
       }
     }
 
@@ -2904,16 +3318,22 @@
         if (log.sets[i].reps === '' || log.sets[i].reps === null) {
           log.sets[i].reps = defaultRep;
         }
+        if (log.sets[i].weight === '' || log.sets[i].weight === undefined) {
+          log.sets[i].weight = log.weight !== '' && log.weight !== undefined ? log.weight : (rx.targetWeight || '');
+        }
         log.sets[i].done = true;
+        applyAutoregulationAfterSet(ex, rx, log, i);
       }
       log.updatedAt = new Date().toISOString();
       saveState();
       if (state.autoTimer) {
         startTimer(ex.rest, ex.name);
       }
+      const prHitAll = checkAndAwardRepOrWeightPR(ex, exIdx, log);
       renderWorkout();
       const kiMsg = syncWorkoutCompletionToKi();
-      showToast(kiMsg || `Logged ${rx.sets} sets of ${ex.name}`);
+      const prSuffix = prHitAll ? ` • 🔥 ${prHitAll} (+0.5 Ki)` : '';
+      showToast(kiMsg || `Logged ${rx.sets} sets of ${ex.name}${prSuffix}`);
     }
 
     function togglePlateDrawer(cardKey) {
@@ -2967,9 +3387,11 @@
                 const wt = Number(log.weight) || 0;
                 log.sets.forEach((s, sIdx) => {
                   if (s && s.done && Number(s.reps) > 0) {
-                    const setWt = (rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined)
-                      ? rx.setWeights[sIdx]
-                      : wt;
+                    const setWt = (s.weight !== '' && s.weight !== undefined)
+                      ? Number(s.weight)
+                      : ((rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined)
+                        ? rx.setWeights[sIdx]
+                        : wt);
                     totalCompletedSets += 1;
                     cycleVolumes[c - 1] += setWt * Number(s.reps);
                     if (ex.type === 'main' && ex.liftId && setWt > 0) {
@@ -2993,6 +3415,7 @@
     }
 
     function renderAnalytics() {
+      if (typeof Chart === 'undefined') return;
       const { liftCycles, cycleVolumes, totalCompletedSets } = computeAnalytics();
 
       let big3Total = 0;
@@ -3112,13 +3535,13 @@
     }
 
     // =========================================================================
-    // 8. SETTINGS, MULTI-ROUTINE MANAGER, PERIODIZATION GUIDE & SYNC
+    // 8. SETTINGS, ROUTINE EDITOR, AUTOREG GUIDE & PERIODIZATION GUIDE
     // =========================================================================
     let currentSettingsSubtab = 'routines';
 
     function switchSettingsSubtab(sub) {
       currentSettingsSubtab = sub;
-      ['routines', 'guide', 'forms', 'app'].forEach(name => {
+      ['routines', 'guide', 'autoreg', 'forms', 'app'].forEach(name => {
         const panel = document.getElementById(`settings-subtab-${name}`);
         const btn = document.getElementById(`subtab-btn-${name}`);
         if (panel) panel.classList.toggle('hidden', name !== sub);
@@ -3137,11 +3560,118 @@
         renderRoutinesTab();
       } else if (currentSettingsSubtab === 'guide') {
         renderPeriodizationGuideTab();
+      } else if (currentSettingsSubtab === 'autoreg') {
+        renderAutoregGuideTab();
       } else if (currentSettingsSubtab === 'forms') {
         renderFormsSettingsTab();
       } else {
         renderAppBackupTab();
       }
+    }
+
+    function updateRoutineAutoregField(field, val) {
+      const r = state.routines[editingRoutineId];
+      if (!r) return;
+      const current = getRoutineAutoregConfig(r);
+      r.autoregulation = {
+        ...current,
+        [field]: val
+      };
+      saveState();
+      renderSettings();
+    }
+
+    function renderAutoregGuideTab() {
+      const container = document.getElementById('settings-subtab-autoreg');
+      if (!container) return;
+      const activeRoutine = getActiveRoutine();
+      const cfg = getRoutineAutoregConfig(activeRoutine);
+      const activeMode = AUTOREG_MODES[cfg.mode] || AUTOREG_MODES.balanced;
+
+      const modeCardsHtml = Object.values(AUTOREG_MODES).map(m => {
+        const isCurrent = cfg.enabled && m.id === activeMode.id;
+        return `
+          <div class="chart-box" style="border-color:${isCurrent ? 'var(--blue)' : 'var(--border)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <div style="font-size:13px;font-weight:800;">${m.name}</div>
+              ${isCurrent ? '<span class="badge badge-main">Active</span>' : `<span class="badge badge-slot">${m.short}</span>`}
+            </div>
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">${m.description}</div>
+            ${!isCurrent ? `
+              <button type="button" class="secondary-btn" style="width:100%;" onclick="applyAutoregModeToActiveRoutine('${m.id}')">Use "${m.short}" on ${activeRoutine.name}</button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="chart-box" style="border-color:var(--blue-border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="font-size:13.5px;font-weight:800;">Silent Autoregulation Guide</div>
+            <span class="badge ${cfg.enabled ? 'badge-main' : 'badge-slot'}">${cfg.enabled ? activeMode.short : 'Off'}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">
+            Ultra Instinct adjusts weights and rep targets quietly inside your set inputs without text commentary. You can turn it on/off or pick a style per routine under <strong>Routines → Edit Exercises</strong>.
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);">
+            <div>
+              <div style="font-size:12px;font-weight:800;">Active on ${activeRoutine.name}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">Week scaling: ${cfg.weekScaling !== false ? 'On' : 'Off'} • Base nudge: ${cfg.baseNudge !== false ? 'On' : 'Off'}</div>
+            </div>
+            <label class="toggle-switch" aria-label="Toggle active routine autoregulation">
+              <input type="checkbox" ${cfg.enabled ? 'checked' : ''} onchange="toggleActiveRoutineAutoreg(this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:6px;">1. Within a Single Workout Session</div>
+          <div class="guide-meta-list" style="margin-top:4px;">
+            <div class="guide-meta-item"><strong>Smooth &amp; below RPE cap (RPE ≤ 7, reps met):</strong> Bumps upcoming uncompleted working sets by one progression step (+2.5 kg or +5 kg) so you keep a strong stimulus when bar speed and effort are light.</div>
+            <div class="guide-meta-item"><strong>Max effort / grind (RPE 10):</strong> Eases remaining uncompleted sets by ~5% (or ~8% in Conservative mode) to protect bar speed and recovery, and trims the next rep target by 1 if you missed reps.</div>
+            <div class="guide-meta-item"><strong>Missed reps at high effort (reps below target at RPE ≥ 8.5):</strong> Holds working weight steady and adjusts the next set's rep target to a realistic number so you keep quality reps without repeated failure.</div>
+            <div class="guide-meta-item"><strong>On-target sets:</strong> Keeps upcoming weights and rep targets matched to your plan.</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:6px;">2. Across Weeks &amp; Mesocycles</div>
+          <div class="guide-meta-list" style="margin-top:4px;">
+            <div class="guide-meta-item"><strong>Weeks 1–2 (Base &amp; Build):</strong> Full within-session progression and base-weight nudging when strong, controlled sets imply a higher baseline.</div>
+            <div class="guide-meta-item"><strong>Week 3 (Peak):</strong> Holds prescribed peak weights and reps on remaining sets rather than chasing late-session weight jumps, while still easing grinds or missed reps.</div>
+            <div class="guide-meta-item"><strong>Week 4 (Deload):</strong> Holds prescribed deload weights and reps to shed fatigue; eases load by ~10% and trims a rep if a deload set feels too taxing (RPE ≥ 8.5).</div>
+            <div class="guide-meta-item"><strong>Cycle-to-Cycle Baseline:</strong> Strong non-deload main lift sets can silently nudge your lift's base weight upward, while each new cycle also steps load forward according to your routine's periodization model.</div>
+          </div>
+        </div>
+
+        ${modeCardsHtml}
+      `;
+    }
+
+    function toggleActiveRoutineAutoreg(enabled) {
+      const r = getActiveRoutine();
+      if (!r) return;
+      r.autoregulation = {
+        ...getRoutineAutoregConfig(r),
+        enabled: !!enabled
+      };
+      saveState();
+      renderAutoregGuideTab();
+      showToast(enabled ? `Autoregulation enabled on "${r.name}"` : `Autoregulation disabled on "${r.name}"`);
+    }
+
+    function applyAutoregModeToActiveRoutine(modeId) {
+      const r = getActiveRoutine();
+      if (!r || !AUTOREG_MODES[modeId]) return;
+      r.autoregulation = {
+        ...getRoutineAutoregConfig(r),
+        enabled: true,
+        mode: modeId
+      };
+      saveState();
+      renderAutoregGuideTab();
+      showToast(`Set "${r.name}" autoregulation to ${AUTOREG_MODES[modeId].short}`);
     }
 
     function renderPeriodizationGuideTab() {
@@ -3229,15 +3759,17 @@
         const dayCount = Object.keys(r.days || {}).length;
         const totalEx = Object.values(r.days || {}).reduce((sum, d) => sum + (d.exercises ? d.exercises.length : 0), 0);
         const model = getActivePeriodization(r);
+        const arCfg = getRoutineAutoregConfig(r);
 
         return `
           <div class="chart-box" style="border-color:${isActive ? 'var(--blue)' : 'var(--border)'};">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <div>
-                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px;">
                   <span style="font-size:14px;font-weight:800;">${r.name}</span>
                   ${isActive ? '<span class="badge badge-main">Active</span>' : ''}
                   <span class="badge badge-slot">${model.short}</span>
+                  <span class="badge ${arCfg.enabled ? 'badge-levelup' : 'badge-slot'}">${arCfg.enabled ? 'Autoreg: ' + (AUTOREG_MODES[arCfg.mode] || AUTOREG_MODES.balanced).short : 'Autoreg Off'}</span>
                 </div>
                 <div style="font-size:11.5px;color:var(--text-secondary);">${r.description || 'Custom workout split'}</div>
                 <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${dayCount} Days • ${totalEx} Exercises</div>
@@ -3277,6 +3809,8 @@
       }
       const currentDayObj = routine.days[editingRoutineDay];
       const activeModel = getActivePeriodization(routine);
+      const arCfg = getRoutineAutoregConfig(routine);
+      const activeArMode = AUTOREG_MODES[arCfg.mode] || AUTOREG_MODES.balanced;
 
       const usedLiftIds = new Set();
       Object.values(routine.days || {}).forEach(d => {
@@ -3369,6 +3903,15 @@
                 />
                 <span>Dropset</span>
               </label>
+              <label style="grid-column:span 2;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#2dd4bf;cursor:pointer;">
+                <input
+                  type="checkbox"
+                  ${(ex.prKiBump !== undefined ? ex.prKiBump : isMain) ? 'checked' : ''}
+                  onchange="updateRoutineExerciseField(${idx}, 'prKiBump', this.checked)"
+                  style="accent-color:#14b8a6;width:15px;height:15px;"
+                />
+                <span>PR Ki Bump (+0.5 Ki bonus on new weight or rep PR)</span>
+              </label>
             </div>
           </div>
         `;
@@ -3458,6 +4001,61 @@
             <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">${activeModel.description}</div>
           </div>
 
+          <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:9px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+              <div>
+                <div style="font-size:11.5px;font-weight:800;color:#2dd4bf;">Silent Autoregulation</div>
+                <div style="font-size:10.5px;color:var(--text-secondary);">Auto-adjust remaining set weights &amp; reps from RPE and reps</div>
+              </div>
+              <label class="toggle-switch" aria-label="Toggle routine autoregulation">
+                <input
+                  type="checkbox"
+                  ${arCfg.enabled ? 'checked' : ''}
+                  onchange="updateRoutineAutoregField('enabled', this.checked)"
+                />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            ${arCfg.enabled ? `
+              <div style="margin-bottom:7px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                  <label style="font-size:9.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Regulation Style</label>
+                  <button type="button" style="background:transparent;border:none;color:#2dd4bf;font-size:10.5px;font-weight:700;cursor:pointer;" onclick="switchSettingsSubtab('autoreg')">How It Works →</button>
+                </div>
+                <select class="url-input" style="padding:6px 8px;font-weight:700;" onchange="updateRoutineAutoregField('mode', this.value)">
+                  ${Object.values(AUTOREG_MODES).map(m =>
+                    `<option value="${m.id}" ${arCfg.mode === m.id ? 'selected' : ''}>${m.name}</option>`
+                  ).join('')}
+                </select>
+                <div style="font-size:10.5px;color:var(--text-secondary);margin-top:3px;">${activeArMode.description}</div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.05);">
+                <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-main);cursor:pointer;">
+                  <input
+                    type="checkbox"
+                    ${arCfg.weekScaling !== false ? 'checked' : ''}
+                    onchange="updateRoutineAutoregField('weekScaling', this.checked)"
+                    style="accent-color:#14b8a6;width:14px;height:14px;"
+                  />
+                  <span>Adapt rules by week (Base/Build vs. Peak vs. Deload)</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-main);cursor:pointer;">
+                  <input
+                    type="checkbox"
+                    ${arCfg.baseNudge !== false ? 'checked' : ''}
+                    onchange="updateRoutineAutoregField('baseNudge', this.checked)"
+                    style="accent-color:#14b8a6;width:14px;height:14px;"
+                  />
+                  <span>Silently nudge main lift base weight on strong sets</span>
+                </label>
+              </div>
+            ` : `
+              <div style="font-size:11px;color:var(--text-secondary);">Disabled for this routine — weights and reps stay fixed to your manual entries and periodization schedule.</div>
+            `}
+          </div>
+
           <div style="display:grid;grid-template-columns:repeat(${Math.min(dayKeys.length + 1, 5)}, 1fr);gap:6px;margin-bottom:10px;">
             ${dayTabsHtml}
             ${dayKeys.length < 6 ? `<button type="button" class="day-pill" onclick="addRoutineDay()"><div class="day-pill-top" style="color:#2dd4bf;">+ Day</div></button>` : ''}
@@ -3535,6 +4133,13 @@
         id: newId,
         name: orig.name + ' (Copy)',
         periodization: orig.periodization || 'wave_3_1',
+        autoregulation: {
+          enabled: true,
+          mode: 'balanced',
+          weekScaling: true,
+          baseNudge: true,
+          ...(orig.autoregulation || {})
+        },
         description: orig.description,
         _userCustomizedDays: true,
         days: JSON.parse(JSON.stringify(orig.days))
@@ -3553,6 +4158,12 @@
         id: newId,
         name: 'Custom Split',
         periodization: 'wave_3_1',
+        autoregulation: {
+          enabled: true,
+          mode: 'balanced',
+          weekScaling: true,
+          baseNudge: true
+        },
         description: 'Custom training program',
         _userCustomizedDays: true,
         days: {
@@ -3653,6 +4264,7 @@
       list.push({
         slot: String(list.length + 1),
         type: 'acc',
+        prKiBump: false,
         name: 'New Accessory Exercise',
         sets: 3,
         reps: '8–12',
@@ -3700,8 +4312,10 @@
         ex.liftId = 'bench';
         ex.name = MAIN_LIFTS.bench.name;
         ex.rest = 180;
+        ex.prKiBump = true;
       } else {
         delete ex.liftId;
+        ex.prKiBump = false;
         ex.sets = 3;
         ex.reps = '8–12';
         ex.topRep = 12;
@@ -3964,7 +4578,7 @@
     });
 
     // =========================================================================
-    // 10. DRAGON BALL TRANSFORMATION TRACKER & INDEXEDDB SPRITE STORAGE
+    // 10. TRANSFORMATION TRACKER, PR BUMPS & INDEXEDDB SPRITE STORAGE
     // =========================================================================
     const KI_STORAGE_KEY = 'ultrainstinct_ki_tracker_v1';
     const SPRITES_DB_NAME = 'dbz_sprites_db';
@@ -3972,14 +4586,14 @@
     const SPRITES_STORE = 'form_sprites';
 
     const KI_STAGES = [
-      { id: 0, num: 1, name: 'Base Form',               unlockKi: 2,   minKi: 0,   color: '#14b8a6', secondary: '#99f6e4', rgb: '20, 184, 166' },
-      { id: 1, num: 2, name: 'Kaioken',                 unlockKi: 10,  minKi: 10,  color: '#ef4444', secondary: '#fca5a5', rgb: '239, 68, 68' },
-      { id: 2, num: 3, name: 'Super Saiyan',            unlockKi: 22,  minKi: 22,  color: '#facc15', secondary: '#fef08a', rgb: '250, 204, 21' },
-      { id: 3, num: 4, name: 'Super Saiyan God',        unlockKi: 44,  minKi: 44,  color: '#f97316', secondary: '#fdba74', rgb: '249, 115, 22' },
-      { id: 4, num: 5, name: 'Super Saiyan Blue',       unlockKi: 66,  minKi: 66,  color: '#38bdf8', secondary: '#bae6fd', rgb: '56, 189, 248' },
-      { id: 5, num: 6, name: 'SSB Kaioken',             unlockKi: 88,  minKi: 88,  color: '#f43f5e', secondary: '#38bdf8', rgb: '244, 63, 94' },
-      { id: 6, num: 7, name: 'Ultra Instinct Omen',     unlockKi: 110, minKi: 110, color: '#94a3b8', secondary: '#e2e8f0', rgb: '148, 163, 184' },
-      { id: 7, num: 8, name: 'Mastered Ultra Instinct', unlockKi: 132, minKi: 132, color: '#f8fafc', secondary: '#c084fc', rgb: '248, 250, 252' }
+      { id: 0, num: 1, name: 'Base Form',               unlockKi: 5,   minKi: 0,   color: '#14b8a6', secondary: '#99f6e4', rgb: '20, 184, 166' },
+      { id: 1, num: 2, name: 'Kaioken',                 unlockKi: 25,  minKi: 25,  color: '#ef4444', secondary: '#fca5a5', rgb: '239, 68, 68' },
+      { id: 2, num: 3, name: 'Super Saiyan',            unlockKi: 55,  minKi: 55,  color: '#facc15', secondary: '#fef08a', rgb: '250, 204, 21' },
+      { id: 3, num: 4, name: 'Super Saiyan God',        unlockKi: 110, minKi: 110, color: '#f97316', secondary: '#fdba74', rgb: '249, 115, 22' },
+      { id: 4, num: 5, name: 'Super Saiyan Blue',       unlockKi: 165, minKi: 165, color: '#38bdf8', secondary: '#bae6fd', rgb: '56, 189, 248' },
+      { id: 5, num: 6, name: 'SSB Kaioken',             unlockKi: 220, minKi: 220, color: '#f43f5e', secondary: '#38bdf8', rgb: '244, 63, 94' },
+      { id: 6, num: 7, name: 'Ultra Instinct Omen',     unlockKi: 275, minKi: 275, color: '#94a3b8', secondary: '#e2e8f0', rgb: '148, 163, 184' },
+      { id: 7, num: 8, name: 'Mastered Ultra Instinct', unlockKi: 330, minKi: 330, color: '#f8fafc', secondary: '#c084fc', rgb: '248, 250, 252' }
     ];
 
     const DAY_SHORT_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -4035,6 +4649,94 @@
 
     let kiState = buildDefaultKiState();
 
+    function isPrKiEnabledForExercise(ex) {
+      if (!ex) return false;
+      if (ex.prKiBump !== undefined) return !!ex.prKiBump;
+      return ex.type === 'main';
+    }
+
+    function getBestPriorWeightAndRepsForExercise(exName, currentLogKey) {
+      const targetName = normalizeExerciseNoteKey(exName);
+      let maxWeight = 0;
+      const repsByWeight = {};
+
+      Object.entries(state.logs || {}).forEach(([k, lg]) => {
+        if (k === currentLogKey || !lg || !Array.isArray(lg.sets)) return;
+        const matched = Object.values(state.routines || {}).some(r =>
+          Object.values(r.days || {}).some(d =>
+            (d.exercises || []).some((e, idx) =>
+              getLogKey(
+                Number((k.match(/c(\d+)/) || [])[1] || 1),
+                Number((k.match(/_w(\d+)_/) || [])[1] || 1),
+                (k.match(/_w\d+_(.+)_ex\d+$/) || [])[1] || 'day1',
+                idx,
+                r.id
+              ) === k && normalizeExerciseNoteKey(e.name) === targetName
+            )
+          )
+        );
+        if (!matched && !currentLogKey.includes('_ex')) return;
+
+        const fallbackWt = Number(lg.weight) || 0;
+        lg.sets.forEach(s => {
+          if (!s || !s.done) return;
+          const wt = (s.weight !== '' && s.weight !== undefined) ? Number(s.weight) : fallbackWt;
+          const rp = Number(s.reps) || 0;
+          if (wt > 0 && rp > 0) {
+            if (wt > maxWeight) maxWeight = wt;
+            if (!repsByWeight[wt] || rp > repsByWeight[wt]) {
+              repsByWeight[wt] = rp;
+            }
+          }
+        });
+      });
+
+      return { maxWeight, repsByWeight };
+    }
+
+    function checkAndAwardRepOrWeightPR(ex, exIdx, log) {
+      if (!isPrKiEnabledForExercise(ex) || !log || !Array.isArray(log.sets)) return null;
+      if (log.prKiAwarded) return null;
+
+      const currentKey = getLogKey(state.cycle, state.week, state.day, exIdx);
+      const { maxWeight, repsByWeight } = getBestPriorWeightAndRepsForExercise(ex.name, currentKey);
+      const fallbackWt = Number(log.weight) || 0;
+
+      let prReason = null;
+      for (const s of log.sets) {
+        if (!s || !s.done) continue;
+        const wt = (s.weight !== '' && s.weight !== undefined) ? Number(s.weight) : fallbackWt;
+        const rp = Number(s.reps) || 0;
+        if (wt <= 0 || rp <= 0) continue;
+
+        if (maxWeight > 0 && wt > maxWeight) {
+          prReason = `New Weight PR (${wt} kg)`;
+          break;
+        }
+        const priorRepsAtWt = repsByWeight[wt] || 0;
+        if (priorRepsAtWt > 0 && rp > priorRepsAtWt) {
+          prReason = `New Rep PR (${wt} kg × ${rp})`;
+          break;
+        }
+      }
+
+      if (!prReason) return null;
+
+      rolloverWeekIfNeeded();
+      const prevStageIdx = getCurrentStageIndex();
+      log.prKiAwarded = true;
+      addKiPoints(0.5);
+      const newStageIdx = getCurrentStageIndex();
+      saveKiState();
+      if (newStageIdx > prevStageIdx) {
+        pendingTransformBurst = true;
+      }
+      if (currentTab === 'forms') {
+        renderFormsTracker();
+      }
+      return prReason;
+    }
+
     function loadKiState() {
       try {
         const raw = localStorage.getItem(KI_STORAGE_KEY);
@@ -4064,19 +4766,21 @@
         if (entry && entry.gym) rawGym += 1;
         if (entry && entry.diet) rawDiet += 1;
       });
-      const gymPts = Math.min(4, rawGym);
-      const dietPts = Math.min(7, rawDiet);
+      const gymDays = Math.min(4, rawGym);
+      const dietDays = Math.min(7, rawDiet);
+      const gymPts = gymDays * 2;
+      const dietPts = dietDays * 2;
       const weeklyKi = gymPts + dietPts;
-      const isPerfect = gymPts === 4 && dietPts === 7;
-      return { weekDays, rawGym, rawDiet, gymPts, dietPts, weeklyKi, isPerfect };
+      const isPerfect = gymDays === 4 && dietDays === 7;
+      return { weekDays, rawGym, rawDiet, gymDays, dietDays, gymPts, dietPts, weeklyKi, isPerfect };
     }
 
     function getDecayAmount(weeklyKi, fatigueStacks = kiState.fatigueStacks) {
-      if (weeklyKi >= 8) return 0;
-      let base = 8;
-      if (weeklyKi >= 6) base = 2;
-      else if (weeklyKi >= 4) base = 5;
-      return base + fatigueStacks * 2;
+      if (weeklyKi >= 16) return 0;
+      let base = 18;
+      if (weeklyKi >= 12) base = 5;
+      else if (weeklyKi >= 8) base = 12;
+      return base + fatigueStacks * 4;
     }
 
     function getCurrentStageIndex(ki = kiState.totalKi) {
@@ -4092,11 +4796,11 @@
 
     function addKiPoints(delta) {
       if (delta === 0) return;
-      kiState.totalKi = Math.max(0, kiState.totalKi + delta);
+      kiState.totalKi = Math.max(0, +(kiState.totalKi + delta).toFixed(1));
       if (delta > 0) {
-        const beforeBeans = Math.floor(kiState.cumulativeEarnedKi / 15);
-        kiState.cumulativeEarnedKi += delta;
-        const afterBeans = Math.floor(kiState.cumulativeEarnedKi / 15);
+        const beforeBeans = Math.floor(kiState.cumulativeEarnedKi / 35);
+        kiState.cumulativeEarnedKi = +(kiState.cumulativeEarnedKi + delta).toFixed(1);
+        const afterBeans = Math.floor(kiState.cumulativeEarnedKi / 35);
         if (afterBeans > beforeBeans && kiState.senzuBeans < 2) {
           kiState.senzuBeans = Math.min(2, kiState.senzuBeans + (afterBeans - beforeBeans));
         }
@@ -4109,10 +4813,10 @@
       const prevStageIdx = getCurrentStageIndex(kiState.totalKi);
       let outcomeMsg = '';
 
-      if (summary.weeklyKi >= 8) {
+      if (summary.weeklyKi >= 16) {
         kiState.fatigueStacks = 0;
         kiState.senzuShieldActive = false;
-        outcomeMsg = `Week cleared (${summary.weeklyKi}/11 Ki) — 0 decay!`;
+        outcomeMsg = `Week cleared (${summary.weeklyKi}/22 Ki) — 0 decay!`;
       } else if (kiState.senzuShieldActive && kiState.senzuBeans > 0) {
         kiState.senzuBeans -= 1;
         kiState.senzuShieldActive = false;
@@ -4178,25 +4882,25 @@
       kiState.days[todayISO].gym = true;
       kiState.selectedDateISO = todayISO;
 
-      if (beforeSummary.gymPts >= 4) {
+      if (beforeSummary.gymDays >= 4) {
         saveKiState();
         if (currentTab === 'forms') renderFormsTracker();
         return 'Workout complete! (4/4 weekly Training Ki cap already reached)';
       }
 
-      addKiPoints(1);
-      let gained = 1;
+      addKiPoints(2);
+      let gained = 2;
 
       const afterSummary = getWeekKiSummary();
       let bonusText = '';
       if (afterSummary.isPerfect && !kiState.days[todayISO].perfectBonusAwarded) {
         kiState.days[todayISO].perfectBonusAwarded = true;
-        addKiPoints(1);
-        gained += 1;
+        addKiPoints(2);
+        gained += 2;
         if (kiState.senzuBeans < 2) {
           kiState.senzuBeans += 1;
         }
-        bonusText = ' +1 Perfect Week Bonus!';
+        bonusText = ' +2 Perfect Week Bonus!';
       }
 
       const newStageIdx = getCurrentStageIndex();
@@ -4210,7 +4914,7 @@
         return msg;
       }
 
-      const msg = `⚡ Workout Complete! +1 Training Ki${bonusText}`;
+      const msg = `⚡ Workout Complete! +2 Training Ki${bonusText}`;
       showToast(msg);
       return msg;
     }
@@ -4234,16 +4938,16 @@
         addKiPoints(delta);
         if (after.isPerfect && !kiState.days[iso].perfectBonusAwarded) {
           kiState.days[iso].perfectBonusAwarded = true;
-          addKiPoints(1);
+          addKiPoints(2);
           if (kiState.senzuBeans < 2) kiState.senzuBeans += 1;
-          showToast('🔥 Perfect Week! +1 Bonus Ki & +1 Senzu Bean!');
+          showToast('🔥 Perfect Week! +2 Bonus Ki & +1 Senzu Bean!');
         }
         const newStageIdx = getCurrentStageIndex();
         if (newStageIdx > prevStageIdx) {
           pendingTransformBurst = true;
           showToast(`⚡ Transformed into ${KI_STAGES[newStageIdx].name}!`);
         }
-      } else if (kiState.days[iso][habit] && habit === 'gym' && before.gymPts >= 4) {
+      } else if (kiState.days[iso][habit] && habit === 'gym' && before.gymDays >= 4) {
         showToast('Logged workout (4/4 weekly Training Ki cap already reached)');
       }
 
@@ -4266,7 +4970,7 @@
         return;
       }
       if (kiState.senzuBeans <= 0) {
-        showToast('No Senzu Beans stored (earn 15 Ki or a Perfect Week)');
+        showToast('No Senzu Beans stored (earn 35 Ki or a Perfect Week)');
         return;
       }
       kiState.senzuShieldActive = true;
@@ -4479,7 +5183,7 @@
       const nextStage = KI_STAGES[stageIdx + 1] || null;
       const summary = getWeekKiSummary();
       const drain = getDecayAmount(summary.weeklyKi);
-      const lowKiRisk = summary.weeklyKi < 8;
+      const lowKiRisk = summary.weeklyKi < 16;
 
       const todayISO = getLocalISODate();
       if (!summary.weekDays.some(d => d.iso === kiState.selectedDateISO)) {
@@ -4510,9 +5214,9 @@
 
       let decayStatusHtml = '';
       if (summary.isPerfect) {
-        decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">Perfect Week (+1 Bonus)</span>`;
+        decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">Perfect Week (+2 Bonus)</span>`;
       } else if (!lowKiRisk) {
-        decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">8+ Ki Safe (0 Decay)</span>`;
+        decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">16+ Ki Safe (0 Decay)</span>`;
       } else if (kiState.senzuShieldActive) {
         decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">Protected by Senzu</span>`;
       } else {
@@ -4536,7 +5240,7 @@
       }).join('');
 
       const ladderHtml = KI_STAGES.map(st => {
-        const unlocked = kiState.totalKi >= st.unlockKi || (st.id === 0 && kiState.totalKi >= 2);
+        const unlocked = kiState.totalKi >= st.unlockKi || (st.id === 0 && kiState.totalKi >= 5);
         const isCurrent = st.id === stage.id;
         return `
           <div class="ki-ladder-item ${unlocked ? '' : 'locked'}" style="${isCurrent ? `border-color:${st.color};` : ''}">
@@ -4549,7 +5253,7 @@
         `;
       }).join('');
 
-      const kiToNextBean = 15 - (kiState.cumulativeEarnedKi % 15);
+      const kiToNextBean = +(35 - (kiState.cumulativeEarnedKi % 35)).toFixed(1);
 
       root.innerHTML = `
         <div class="ki-hero-card" style="border-color: rgba(${stage.rgb}, 0.4);">
@@ -4575,7 +5279,7 @@
                 spriteUrl
                   ? `<img src="${spriteUrl}" alt="${stage.name}" class="ki-sprite-img" />`
                   : `<div class="ki-silhouette-box">
-                      <span class="badge badge-slot" style="align-self:flex-end;">${kiState.totalKi < 2 ? '2 Ki to Power Up' : stage.unlockKi + ' Ki Form'}</span>
+                      <span class="badge badge-slot" style="align-self:flex-end;">${kiState.totalKi < 5 ? '5 Ki to Power Up' : stage.unlockKi + ' Ki Form'}</span>
                       <div style="position:relative;display:flex;align-items:center;justify-content:center;">
                         <div style="position:absolute;width:110px;height:130px;border-radius:50%;background:${stage.color};filter:blur(26px);opacity:0.45;"></div>
                         <svg width="118" height="145" viewBox="0 0 120 148" fill="none" style="position:relative;">
@@ -4610,10 +5314,10 @@
 
         <div class="chart-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;">
-            <span class="mono" style="font-weight:800;">${summary.weeklyKi} / 11 Weekly Ki</span>
+            <span class="mono" style="font-weight:800;">${summary.weeklyKi} / 22 Weekly Ki</span>
             <div>
               ${decayStatusHtml}
-              ${kiState.fatigueStacks > 0 ? `<span class="badge badge-dropset" style="margin-left:4px;">Fatigue -${kiState.fatigueStacks * 2}</span>` : ''}
+              ${kiState.fatigueStacks > 0 ? `<span class="badge badge-dropset" style="margin-left:4px;">Fatigue -${kiState.fatigueStacks * 4}</span>` : ''}
             </div>
           </div>
 
@@ -4626,8 +5330,8 @@
 
           <button type="button" class="ki-action-row" style="${selectedLog.gym ? 'border-color:rgba(245,158,11,0.5);' : ''}" onclick="toggleKiHabitForSelectedDay('gym')">
             <div>
-              <div style="font-size:13px;font-weight:800;">Training Complete <span style="color:#f59e0b;font-size:11.5px;">+1 Ki</span></div>
-              <div style="font-size:11px;color:var(--text-secondary);">Auto-syncs when all workout sets finish • ${summary.gymPts}/4 this week</div>
+              <div style="font-size:13px;font-weight:800;">Training Complete <span style="color:#f59e0b;font-size:11.5px;">+2 Ki</span></div>
+              <div style="font-size:11px;color:var(--text-secondary);">Auto-syncs when all workout sets finish • ${summary.gymDays}/4 days (${summary.gymPts}/8 Ki)</div>
             </div>
             <div class="ki-action-check" style="${selectedLog.gym ? 'background:#f59e0b;border-color:#f59e0b;' : ''}">
               ${selectedLog.gym ? '✓' : ''}
@@ -4636,8 +5340,8 @@
 
           <button type="button" class="ki-action-row" style="${selectedLog.diet ? 'border-color:rgba(16,185,129,0.5);' : ''}" onclick="toggleKiHabitForSelectedDay('diet')">
             <div>
-              <div style="font-size:13px;font-weight:800;">Diet On Point <span style="color:#10b981;font-size:11.5px;">+1 Ki</span></div>
-              <div style="font-size:11px;color:var(--text-secondary);">Daily nutrition consistency • ${summary.dietPts}/7 this week</div>
+              <div style="font-size:13px;font-weight:800;">Diet On Point <span style="color:#10b981;font-size:11.5px;">+2 Ki</span></div>
+              <div style="font-size:11px;color:var(--text-secondary);">Daily nutrition consistency • ${summary.dietDays}/7 days (${summary.dietPts}/14 Ki)</div>
             </div>
             <div class="ki-action-check" style="${selectedLog.diet ? 'background:#10b981;border-color:#10b981;' : ''}">
               ${selectedLog.diet ? '✓' : ''}
@@ -4648,7 +5352,7 @@
         <div class="chart-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:13px;font-weight:800;">8-Stage Transformation Ladder</span>
-            <span style="font-size:11px;color:var(--text-secondary);">+1 Bonus at 4 Gym + 7 Diet</span>
+            <span style="font-size:11px;color:var(--text-secondary);">+2 Bonus at 4 Gym + 7 Diet</span>
           </div>
           <div class="ki-ladder-grid">${ladderHtml}</div>
         </div>
