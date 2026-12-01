@@ -15,9 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" onerror="window.__chartLoadFailed = true;"></script>
   <style>
-    /* Theme & Design Tokens */
     :root {
       --bg-base: #0b0f17;
       --bg-surface: #131a27;
@@ -42,6 +41,8 @@
       --red: #ef4444;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
     }
 
     * {
@@ -78,7 +79,7 @@
     .app-container {
       max-width: 540px;
       margin: 0 auto;
-      padding-bottom: calc(136px + var(--safe-bottom));
+      padding-bottom: calc(92px + var(--safe-bottom));
     }
 
     /* Sticky Header */
@@ -162,10 +163,6 @@
       text-overflow: ellipsis;
     }
 
-    .routine-pill-btn:active {
-      transform: scale(0.97);
-    }
-
     /* Cycle & Week Selectors */
     .period-grid {
       display: grid;
@@ -233,7 +230,6 @@
       padding: 7px 4px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.15s ease;
       color: var(--text-main);
     }
 
@@ -330,7 +326,6 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 13px;
-      transition: border-color 0.2s ease;
     }
 
     .card.main-lift {
@@ -425,10 +420,6 @@
       cursor: pointer;
     }
 
-    .icon-pill-btn:active {
-      transform: scale(0.96);
-    }
-
     .icon-pill-btn.active-note {
       border-color: var(--blue-border);
       color: #2dd4bf;
@@ -457,6 +448,53 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
+    }
+
+    /* Compact Inline Rest Timer Inside Active Card */
+    .inline-rest-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(20, 184, 166, 0.09);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+
+    .inline-rest-bar.done {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .inline-rest-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 13px;
+      color: #2dd4bf;
+    }
+
+    .inline-rest-bar.done .inline-rest-time {
+      color: #6ee7b7;
+    }
+
+    .inline-rest-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .inline-rest-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .last-session-hint {
@@ -563,11 +601,6 @@
       flex-shrink: 0;
     }
 
-    .step-btn:active {
-      background: var(--blue-soft);
-      border-color: var(--blue);
-    }
-
     .num-input {
       width: 100%;
       background: transparent;
@@ -609,7 +642,6 @@
       padding: 2px 4px;
     }
 
-    /* 2x2 Mobile-Friendly Set Grid */
     .sets-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -625,7 +657,6 @@
       flex-direction: column;
       align-items: stretch;
       gap: 6px;
-      transition: all 0.15s ease;
     }
 
     .set-cell.completed {
@@ -667,11 +698,6 @@
       font-weight: 700;
       padding: 1px 6px;
       cursor: pointer;
-    }
-
-    .set-copy-btn:active {
-      border-color: var(--blue);
-      color: #2dd4bf;
     }
 
     .set-dual-inputs {
@@ -801,11 +827,6 @@
       cursor: pointer;
       font-size: 12px;
       font-weight: 800;
-      transition: all 0.12s ease;
-    }
-
-    .set-check-btn:active {
-      transform: scale(0.95);
     }
 
     .set-cell.completed .set-check-btn {
@@ -906,64 +927,7 @@
     .p-2_5 { background: #334155; color: #f8fafc; border: 1px solid #64748b; }
     .p-1_25 { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; }
 
-    /* Floating Rest Timer Bar */
-    .timer-bar {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(68px + var(--safe-bottom));
-      width: calc(100% - 24px);
-      max-width: 516px;
-      background: #162033;
-      border: 1px solid var(--blue-border);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      border-radius: 14px;
-      padding: 9px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 40;
-    }
-
-    .timer-bar.finished {
-      background: #064e3b;
-      border-color: var(--green);
-    }
-
-    .timer-time {
-      font-size: 20px;
-      font-weight: 800;
-      color: #2dd4bf;
-    }
-
-    .timer-bar.finished .timer-time {
-      color: #6ee7b7;
-    }
-
-    .timer-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .t-btn {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .t-btn.danger {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    /* Bottom Navigation (4 Tabs) */
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1114,10 +1078,6 @@
       box-shadow: 0 4px 14px rgba(20, 184, 166, 0.3);
     }
 
-    .primary-btn:active {
-      transform: scale(0.98);
-    }
-
     .secondary-btn {
       background: var(--bg-elevated);
       color: var(--text-main);
@@ -1127,10 +1087,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .secondary-btn:active {
-      transform: scale(0.98);
     }
 
     .url-input {
@@ -1513,6 +1469,120 @@
     .ki-ladder-item.locked {
       opacity: 0.5;
     }
+
+    /* Apple-Inspired Spring Transitions & Micro-Interactions */
+    @keyframes appleTabEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes appleSubtabEnter {
+      from {
+        opacity: 0;
+        transform: translateX(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes appleDrawerReveal {
+      from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes appleSetPop {
+      0% { transform: scale(0.985); }
+      55% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    .tab-view:not(.hidden) {
+      animation: appleTabEnter 240ms var(--ease-spring) both;
+    }
+
+    #tab-settings > div[id^="settings-subtab-"]:not(.hidden) {
+      animation: appleSubtabEnter 210ms var(--ease-spring) both;
+    }
+
+    .exercise-note-box:not(.hidden),
+    .plate-drawer:not(.hidden),
+    .inline-rest-bar {
+      animation: appleDrawerReveal 190ms var(--ease-apple) both;
+    }
+
+    .set-cell.completed {
+      animation: appleSetPop 240ms var(--ease-spring);
+    }
+
+    .nav-btn,
+    .day-pill,
+    .icon-pill-btn,
+    .step-btn,
+    .set-check-btn,
+    .primary-btn,
+    .secondary-btn,
+    .routine-pill-btn,
+    .senzu-pill,
+    .ki-action-row {
+      transition: transform 180ms var(--ease-spring), background-color 180ms var(--ease-apple), border-color 180ms var(--ease-apple), color 180ms var(--ease-apple), box-shadow 200ms var(--ease-apple);
+    }
+
+    .nav-btn:active,
+    .day-pill:active,
+    .icon-pill-btn:active,
+    .step-btn:active,
+    .set-check-btn:active,
+    .primary-btn:active,
+    .secondary-btn:active,
+    .routine-pill-btn:active,
+    .senzu-pill:active,
+    .ki-action-row:active {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-view:not(.hidden),
+      #tab-settings > div[id^="settings-subtab-"]:not(.hidden),
+      .exercise-note-box:not(.hidden),
+      .plate-drawer:not(.hidden),
+      .inline-rest-bar,
+      .set-cell.completed,
+      .ki-aura-glow,
+      .ki-portrait-frame.low-ki-flicker,
+      .ki-flash-overlay.burst {
+        animation: none !important;
+      }
+
+      .nav-btn,
+      .day-pill,
+      .icon-pill-btn,
+      .step-btn,
+      .set-check-btn,
+      .primary-btn,
+      .secondary-btn,
+      .routine-pill-btn,
+      .senzu-pill,
+      .ki-action-row,
+      .card,
+      .ki-bar-fill,
+      .toast {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1598,6 +1668,16 @@
         <span class="badge badge-main">Epley e1RM</span>
       </div>
 
+      <div class="chart-box" style="padding:9px 12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <label for="stats-routine-select" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-secondary);">Routine Scope</label>
+          <select id="stats-routine-select" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;max-width:240px;">
+            <option value="active">Active Routine</option>
+            <option value="all">All Routines Combined</option>
+          </select>
+        </div>
+      </div>
+
       <div class="kpi-grid" id="kpi-grid"></div>
 
       <div class="chart-box">
@@ -1612,8 +1692,9 @@
             <option value="row">Pendlay Row</option>
           </select>
         </div>
-        <div class="chart-canvas-wrap">
+        <div class="chart-canvas-wrap" id="e1rm-chart-wrap">
           <canvas id="e1rmChart"></canvas>
+          <div id="e1rm-chart-fallback" class="hidden" style="padding:16px;text-align:center;color:var(--text-secondary);font-size:12px;"></div>
         </div>
       </div>
 
@@ -1622,8 +1703,9 @@
           <div style="font-size:13px;font-weight:800;">Cycle Volume Load (kg)</div>
           <span style="font-size:11px;color:var(--text-secondary);">Sets × Reps × Weight</span>
         </div>
-        <div class="chart-canvas-wrap" style="height:185px;">
+        <div class="chart-canvas-wrap" id="volume-chart-wrap" style="height:185px;">
           <canvas id="volumeChart"></canvas>
+          <div id="volume-chart-fallback" class="hidden" style="padding:16px;text-align:center;color:var(--text-secondary);font-size:12px;"></div>
         </div>
       </div>
 
@@ -1659,7 +1741,7 @@
         </button>
         <button type="button" class="day-pill" id="subtab-btn-app" onclick="switchSettingsSubtab('app')">
           <div class="day-pill-top">App Settings</div>
-          <div class="day-pill-sub">Timer &amp; Backup</div>
+          <div class="day-pill-sub">Backup &amp; Logo</div>
         </button>
       </div>
 
@@ -1669,19 +1751,6 @@
       <div id="settings-subtab-forms" class="hidden"></div>
       <div id="settings-subtab-app" class="hidden"></div>
     </section>
-  </div>
-
-  <!-- FLOATING REST TIMER -->
-  <div id="timer-bar" class="timer-bar hidden">
-    <div>
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-secondary);" id="timer-label">Rest Timer</div>
-      <div class="timer-time mono" id="timer-display">03:00</div>
-    </div>
-    <div class="timer-btns">
-      <button type="button" class="t-btn" onclick="adjustTimer(-15)">-15s</button>
-      <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
-      <button type="button" class="t-btn danger" onclick="stopTimer()">Stop</button>
-    </div>
   </div>
 
   <!-- BOTTOM NAVIGATION (4 BUTTONS) -->
@@ -1708,7 +1777,7 @@
 
   <script>
     // =========================================================================
-    // 1. PWA MANIFEST & APP ICON SETUP
+    // 1. PWA INSTALL & BRAND LOGO HELPERS
     // =========================================================================
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -1732,15 +1801,18 @@
     }
 
     function setupPWA(customLogoDataUrl = null) {
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js?v=3').catch(() => {});
-      }
-      if (customLogoDataUrl) {
-        document.getElementById('favicon-link').href = customLogoDataUrl;
-        document.getElementById('apple-touch-icon').href = customLogoDataUrl;
-      } else {
-        document.getElementById('favicon-link').href = './icon-192.png';
-        document.getElementById('apple-touch-icon').href = './icon-192.png';
+      try {
+        const isHostedHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const isPreviewHost = /usercontent\.goog|web\.app|localhost|127\.0\.0\.1/i.test(window.location.hostname);
+        if ('serviceWorker' in navigator && isHostedHttp && !isPreviewHost) {
+          navigator.serviceWorker.register('./sw.js?v=3').catch(() => {});
+        }
+        if (customLogoDataUrl) {
+          document.getElementById('favicon-link').href = customLogoDataUrl;
+          document.getElementById('apple-touch-icon').href = customLogoDataUrl;
+        }
+      } catch (e) {
+        // Safe fallback in sandboxed preview
       }
     }
 
@@ -1924,12 +1996,7 @@
         whyItWorks: 'Balances steady weekly weight increases with lower reps so fatigue stays manageable before a planned Week 4 recovery drop.',
         howToUse: 'Set your Week 1 working weight for the prescribed reps (e.g., 6 reps on Bench/Squat/OHP/Row, 4 reps on Deadlift). The app steps load up in Weeks 2–3, deloads in Week 4, and raises your base by 1 step in the next cycle.',
         bestFor: 'Lifters who want predictable weekly progression with built-in fatigue management.',
-        weekLabels: {
-          1: 'Week 1: Base',
-          2: 'Week 2: Build',
-          3: 'Week 3: Peak',
-          4: 'Week 4: Deload'
-        },
+        weekLabels: { 1: 'Week 1: Base', 2: 'Week 2: Build', 3: 'Week 3: Peak', 4: 'Week 4: Deload' },
         getScheme: (lift, weekNum) => lift.waves[Number(weekNum)]
       },
       linear_lp: {
@@ -1942,12 +2009,7 @@
         whyItWorks: 'Repeats a straightforward 3×5 strength stimulus every session so you can measure direct week-over-week bar weight increases.',
         howToUse: 'Enter a weight you can lift for clean sets of 5. Each week adds one progression step (+2.5 kg or +5 kg depending on the lift).',
         bestFor: 'Earlier training phases, returning from time off, or lifts where you want simple, straight 3×5 progression without deload waves.',
-        weekLabels: {
-          1: 'Week 1: +0 Step',
-          2: 'Week 2: +1 Step',
-          3: 'Week 3: +2 Steps',
-          4: 'Week 4: +3 Steps'
-        },
+        weekLabels: { 1: 'Week 1: +0 Step', 2: 'Week 2: +1 Step', 3: 'Week 3: +2 Steps', 4: 'Week 4: +3 Steps' },
         getScheme: (lift, weekNum) => {
           const w = Number(weekNum);
           return {
@@ -1968,12 +2030,7 @@
         whyItWorks: 'Varying rep ranges across weeks trains both work capacity/hypertrophy and heavy neural force production while reducing joint monotony.',
         howToUse: 'Enter your 5RM anchor. Week 1 uses lighter weights for 8 reps, Week 2 works around your 5RM anchor, Week 3 pushes heavier weights for 3 reps, and Week 4 deloads.',
         bestFor: 'Intermediate lifters who feel stale doing the exact same rep bracket week after week.',
-        weekLabels: {
-          1: 'Week 1: Hypertrophy',
-          2: 'Week 2: Strength',
-          3: 'Week 3: Peaking',
-          4: 'Week 4: Deload'
-        },
+        weekLabels: { 1: 'Week 1: Hypertrophy', 2: 'Week 2: Strength', 3: 'Week 3: Peaking', 4: 'Week 4: Deload' },
         getScheme: (lift, weekNum) => {
           const w = Number(weekNum);
           if (w === 1) return { offset: -lift.cycleStep * 2, sets: 4, reps: '8', rpe: '7.5–8' };
@@ -1992,12 +2049,7 @@
         whyItWorks: 'Gradually ramps set volume and proximity to failure across 3 weeks to drive muscle growth, then drops volume in Week 4 to dissipate fatigue.',
         howToUse: 'Enter a weight you can do for ~10 solid reps. Sets ramp from 3 to 4 and effort climbs toward RPE 9 before a 2-set deload.',
         bestFor: 'Prioritizing muscle size and higher-rep technical control on compound movements.',
-        weekLabels: {
-          1: 'Week 1: Accumulate (RPE 7)',
-          2: 'Week 2: Overload (RPE 8)',
-          3: 'Week 3: Overreach (RPE 9)',
-          4: 'Week 4: Deload'
-        },
+        weekLabels: { 1: 'Week 1: Accumulate (RPE 7)', 2: 'Week 2: Overload (RPE 8)', 3: 'Week 3: Overreach (RPE 9)', 4: 'Week 4: Deload' },
         getScheme: (lift, weekNum) => {
           const w = Number(weekNum);
           if (w === 1) return { offset: 0, sets: 3, reps: '8–10', rpe: '7' };
@@ -2011,31 +2063,17 @@
         name: 'Pyramid Sets (Ascending Load)',
         short: 'Pyramid',
         badge: 'Pyramid Lift',
-        anchorLabel: '1RM Anchor (kg)',
+        anchorLabel: 'True 1RM (kg)',
         isPyramid: true,
         description: 'Set your true 1RM as Base: ramps each workout from 67.5% → 75% → 82.5% → 87.5% (10→8→6→4 reps), building +2.5% per week.',
         whyItWorks: 'Starts each session with higher reps at moderate percentages to warm up joints and groove technique before working up to a heavier top set.',
-        howToUse: 'Enter your estimated or true 1-rep max as the 1RM Anchor. Each set box shows the calculated weight and rep target for that step.',
+        howToUse: 'Enter your estimated or true 1-rep max as the True 1RM input. Each set box shows the calculated weight and rep target for that step.',
         bestFor: 'Lifters who prefer easing into heavy weights gradually within every single workout.',
-        weekLabels: {
-          1: 'Week 1: Base Pyramid',
-          2: 'Week 2: Build (+2.5%)',
-          3: 'Week 3: Peak (+5%)',
-          4: 'Week 4: Deload'
-        },
+        weekLabels: { 1: 'Week 1: Base Pyramid', 2: 'Week 2: Build (+2.5%)', 3: 'Week 3: Peak (+5%)', 4: 'Week 4: Deload' },
         getScheme: (lift, weekNum) => {
           const w = Number(weekNum);
           if (w === 4) {
-            return {
-              offset: 0,
-              sets: 2,
-              reps: '8→6',
-              rpe: '6',
-              steps: [
-                { pct: 0.65, reps: '8' },
-                { pct: 0.725, reps: '6' }
-              ]
-            };
+            return { offset: 0, sets: 2, reps: '8→6', rpe: '6', steps: [{ pct: 0.65, reps: '8' }, { pct: 0.725, reps: '6' }] };
           }
           const bump = (w - 1) * 0.025;
           return {
@@ -2057,72 +2095,19 @@
         name: 'Wave Pyramid (3:1 Weekly Wave + Pyramid)',
         short: 'Wave Pyramid',
         badge: 'Wave Pyramid',
-        anchorLabel: '1RM Anchor (kg)',
+        anchorLabel: 'True 1RM (kg)',
         isPyramid: true,
         description: 'Set your true 1RM as Base: Week 1 peaks at 85%×5 (10→8→6→5), Week 2 peaks at 88.5%×4 (8→6→5→4), Week 3 peaks at 92.5%×3 (6→5→4→3), Week 4 Deload.',
         whyItWorks: 'Combines intra-session ascending pyramids with a 3-week intensity wave that shifts rep targets down as top-set percentages climb toward Week 3.',
-        howToUse: 'Enter your 1RM Anchor. Follow the per-set weights shown inside each set box as you ramp up across the 4 sets each week.',
+        howToUse: 'Enter your True 1RM input. Follow the per-set weights shown inside each set box as you ramp up across the 4 sets each week.',
         bestFor: 'Combining pyramid warm-up/build-up structure with a structured 3-week strength peak and deload.',
-        weekLabels: {
-          1: 'Week 1: Base Pyramid',
-          2: 'Week 2: Build Pyramid',
-          3: 'Week 3: Peak Pyramid',
-          4: 'Week 4: Deload'
-        },
+        weekLabels: { 1: 'Week 1: Base Pyramid', 2: 'Week 2: Build Pyramid', 3: 'Week 3: Peak Pyramid', 4: 'Week 4: Deload' },
         getScheme: (lift, weekNum) => {
           const w = Number(weekNum);
-          if (w === 1) {
-            return {
-              offset: 0,
-              sets: 4,
-              reps: '10→8→6→5',
-              rpe: '7.5–8',
-              steps: [
-                { pct: 0.65,  reps: '10' },
-                { pct: 0.725, reps: '8' },
-                { pct: 0.80,  reps: '6' },
-                { pct: 0.85,  reps: '5' }
-              ]
-            };
-          }
-          if (w === 2) {
-            return {
-              offset: 0,
-              sets: 4,
-              reps: '8→6→5→4',
-              rpe: '8–8.5',
-              steps: [
-                { pct: 0.70,  reps: '8' },
-                { pct: 0.775, reps: '6' },
-                { pct: 0.835, reps: '5' },
-                { pct: 0.885, reps: '4' }
-              ]
-            };
-          }
-          if (w === 3) {
-            return {
-              offset: 0,
-              sets: 4,
-              reps: '6→5→4→3',
-              rpe: '8.5–9',
-              steps: [
-                { pct: 0.75,  reps: '6' },
-                { pct: 0.815, reps: '5' },
-                { pct: 0.875, reps: '4' },
-                { pct: 0.925, reps: '3' }
-              ]
-            };
-          }
-          return {
-            offset: 0,
-            sets: 2,
-            reps: '6→5',
-            rpe: '6',
-            steps: [
-              { pct: 0.65, reps: '6' },
-              { pct: 0.725, reps: '5' }
-            ]
-          };
+          if (w === 1) return { offset: 0, sets: 4, reps: '10→8→6→5', rpe: '7.5–8', steps: [{ pct: 0.65, reps: '10' }, { pct: 0.725, reps: '8' }, { pct: 0.80, reps: '6' }, { pct: 0.85, reps: '5' }] };
+          if (w === 2) return { offset: 0, sets: 4, reps: '8→6→5→4', rpe: '8–8.5', steps: [{ pct: 0.70, reps: '8' }, { pct: 0.775, reps: '6' }, { pct: 0.835, reps: '5' }, { pct: 0.885, reps: '4' }] };
+          if (w === 3) return { offset: 0, sets: 4, reps: '6→5→4→3', rpe: '8.5–9', steps: [{ pct: 0.75, reps: '6' }, { pct: 0.815, reps: '5' }, { pct: 0.875, reps: '4' }, { pct: 0.925, reps: '3' }] };
+          return { offset: 0, sets: 2, reps: '6→5', rpe: '6', steps: [{ pct: 0.65, reps: '6' }, { pct: 0.725, reps: '5' }] };
         }
       },
       reverse_pyramid: {
@@ -2130,72 +2115,19 @@
         name: 'Reverse Pyramid (RPT + 3:1 Weekly Wave)',
         short: 'Reverse Pyramid',
         badge: 'RPT Wave',
-        anchorLabel: '1RM Anchor (kg)',
+        anchorLabel: 'True 1RM (kg)',
         isPyramid: true,
         description: 'Set your true 1RM as Base: heaviest top set first, then drop ~10% per set for more reps. Week 1 peaks at 85%×5, Week 2 at 88.5%×4, Week 3 at 92.5%×3, Week 4 Deload.',
         whyItWorks: 'Places your heaviest set while you are freshest, then lowers weight on subsequent sets so you can accumulate quality reps without grinding down.',
-        howToUse: 'Enter your 1RM Anchor. Warm up thoroughly before Set 1 (your heaviest set of the day), then follow the lighter back-off weights and higher rep targets on Sets 2–4.',
+        howToUse: 'Enter your True 1RM input. Warm up thoroughly before Set 1 (your heaviest set of the day), then follow the lighter back-off weights and higher rep targets on Sets 2–4.',
         bestFor: 'Prioritizing heavy top-set performance while keeping back-off volume crisp and well-recovered.',
-        weekLabels: {
-          1: 'Week 1: Base RPT',
-          2: 'Week 2: Build RPT',
-          3: 'Week 3: Peak RPT',
-          4: 'Week 4: Deload'
-        },
+        weekLabels: { 1: 'Week 1: Base RPT', 2: 'Week 2: Build RPT', 3: 'Week 3: Peak RPT', 4: 'Week 4: Deload' },
         getScheme: (lift, weekNum) => {
           const w = Number(weekNum);
-          if (w === 1) {
-            return {
-              offset: 0,
-              sets: 4,
-              reps: '5→6→8→10',
-              rpe: '8–8.5',
-              steps: [
-                { pct: 0.85,  reps: '5' },
-                { pct: 0.775, reps: '6' },
-                { pct: 0.70,  reps: '8' },
-                { pct: 0.625, reps: '10' }
-              ]
-            };
-          }
-          if (w === 2) {
-            return {
-              offset: 0,
-              sets: 4,
-              reps: '4→5→6→8',
-              rpe: '8.5',
-              steps: [
-                { pct: 0.885, reps: '4' },
-                { pct: 0.80,  reps: '5' },
-                { pct: 0.725, reps: '6' },
-                { pct: 0.65,  reps: '8' }
-              ]
-            };
-          }
-          if (w === 3) {
-            return {
-              offset: 0,
-              sets: 4,
-              reps: '3→4→5→6',
-              rpe: '9',
-              steps: [
-                { pct: 0.925, reps: '3' },
-                { pct: 0.85,  reps: '4' },
-                { pct: 0.775, reps: '5' },
-                { pct: 0.70,  reps: '6' }
-              ]
-            };
-          }
-          return {
-            offset: 0,
-            sets: 2,
-            reps: '5→6',
-            rpe: '6',
-            steps: [
-              { pct: 0.725, reps: '5' },
-              { pct: 0.65,  reps: '6' }
-            ]
-          };
+          if (w === 1) return { offset: 0, sets: 4, reps: '5→6→8→10', rpe: '8–8.5', steps: [{ pct: 0.85, reps: '5' }, { pct: 0.775, reps: '6' }, { pct: 0.70, reps: '8' }, { pct: 0.625, reps: '10' }] };
+          if (w === 2) return { offset: 0, sets: 4, reps: '4→5→6→8', rpe: '8.5', steps: [{ pct: 0.885, reps: '4' }, { pct: 0.80, reps: '5' }, { pct: 0.725, reps: '6' }, { pct: 0.65, reps: '8' }] };
+          if (w === 3) return { offset: 0, sets: 4, reps: '3→4→5→6', rpe: '9', steps: [{ pct: 0.925, reps: '3' }, { pct: 0.85, reps: '4' }, { pct: 0.775, reps: '5' }, { pct: 0.70, reps: '6' }] };
+          return { offset: 0, sets: 2, reps: '5→6', rpe: '6', steps: [{ pct: 0.725, reps: '5' }, { pct: 0.65, reps: '6' }] };
         }
       }
     };
@@ -2206,7 +2138,7 @@
     }
 
     // =========================================================================
-    // 3. STATE MANAGEMENT & SILENT AUTOREGULATION ENGINE
+    // 3. STATE MANAGEMENT & MULTI-ROUTINE ENGINE
     // =========================================================================
     let state = {
       activeRoutineId: 'default_4day',
@@ -2215,12 +2147,7 @@
           id: 'default_4day',
           name: 'Zenkai Boost',
           periodization: 'reverse_pyramid',
-          autoregulation: {
-            enabled: true,
-            mode: 'balanced',
-            weekScaling: true,
-            baseNudge: true
-          },
+          autoregulation: { enabled: true, mode: 'balanced', weekScaling: true, baseNudge: true },
           description: '4-Day Strength & Arm Hypertrophy split with reverse pyramid wave loading',
           days: JSON.parse(JSON.stringify(DEFAULT_DAYS))
         }
@@ -2228,16 +2155,10 @@
       cycle: 1,
       week: 1,
       day: 'day1',
-      baseWeights: {
-        bench: 75,
-        deadlift: 140,
-        row: 70,
-        ohp: 50,
-        squat: 110
-      },
+      baseWeights: { bench: 75, deadlift: 140, row: 70, ohp: 50, squat: 110 },
       logs: {},
       exerciseNotes: {},
-      autoTimer: true,
+      autoStartRest: false,
       appsScriptUrl: '',
       customLogoDataUrl: null
     };
@@ -2300,7 +2221,7 @@
             baseWeights: { ...state.baseWeights, ...(parsed.baseWeights || {}) },
             logs: parsed.logs || {},
             exerciseNotes: parsed.exerciseNotes || {},
-            autoTimer: parsed.autoTimer !== undefined ? parsed.autoTimer : true,
+            autoStartRest: parsed.autoStartRest !== undefined ? !!parsed.autoStartRest : false,
             customLogoDataUrl: parsed.customLogoDataUrl || null
           };
           if (!state.routines || Object.keys(state.routines).length === 0) {
@@ -2318,16 +2239,16 @@
           if (!state.routines[state.activeRoutineId]) {
             state.activeRoutineId = Object.keys(state.routines)[0];
           }
-          if (state.routines.default_4day) {
-            if (!state.routines.default_4day._userCustomizedDays) {
-              state.routines.default_4day.days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
-            }
-            if (state.routines.default_4day.periodization === 'wave_pyramid') {
-              state.routines.default_4day.periodization = 'reverse_pyramid';
-            }
-          }
           Object.values(state.routines).forEach(r => {
             if (!r.periodization) r.periodization = 'wave_3_1';
+            r.baseWeights = {
+              bench: (state.baseWeights && state.baseWeights.bench) ?? MAIN_LIFTS.bench.defaultBase,
+              deadlift: (state.baseWeights && state.baseWeights.deadlift) ?? MAIN_LIFTS.deadlift.defaultBase,
+              row: (state.baseWeights && state.baseWeights.row) ?? MAIN_LIFTS.row.defaultBase,
+              ohp: (state.baseWeights && state.baseWeights.ohp) ?? MAIN_LIFTS.ohp.defaultBase,
+              squat: (state.baseWeights && state.baseWeights.squat) ?? MAIN_LIFTS.squat.defaultBase,
+              ...(r.baseWeights || {})
+            };
             r.autoregulation = {
               enabled: true,
               mode: 'balanced',
@@ -2364,6 +2285,15 @@
       return `${prefix}c${cycle}_w${week}_${day}_ex${idx}`;
     }
 
+    function getEffectiveWorkingBase(lift, storedBase, periodization) {
+      const numBase = Number(storedBase) || lift.defaultBase;
+      const step = lift.cycleStep || 2.5;
+      if (periodization && periodization.isPyramid) {
+        return Math.max(20, Math.round((numBase * 0.75) / step) * step);
+      }
+      return numBase;
+    }
+
     function getPrescription(ex, cycle, week, routine = getActiveRoutine()) {
       const c = Number(cycle);
       const w = Number(week);
@@ -2371,21 +2301,24 @@
 
       if (ex.type === 'main') {
         const lift = MAIN_LIFTS[ex.liftId];
-        const base = Number(state.baseWeights[ex.liftId] ?? lift.defaultBase);
         const periodization = getActivePeriodization(routine);
+        const rawBase = getRoutineLiftBase(ex.liftId, routine);
+        const base = getEffectiveWorkingBase(lift, rawBase, periodization);
         const wave = periodization.getScheme(lift, w);
         const cycleProg = (c - 1) * lift.cycleStep;
         const targetWeight = Math.max(20, +(base + cycleProg + wave.offset).toFixed(2));
         const modelIsDeload = isDeload && periodization.id !== 'linear_lp';
 
         if (wave.steps && Array.isArray(wave.steps)) {
-          const setWeights = wave.steps.map(s => Math.max(20, Math.round((targetWeight * s.pct) / 2.5) * 2.5));
+          const cycleOneRm = rawBase + (c - 1) * (lift.cycleStep * 1.35);
+          const setWeights = wave.steps.map(s => Math.max(20, Math.round((cycleOneRm * s.pct) / 2.5) * 2.5));
           const setRepsList = wave.steps.map(s => s.reps);
+          const peakSetWeight = setWeights.length > 0 ? Math.max(...setWeights) : targetWeight;
           return {
             sets: wave.sets,
             reps: wave.reps,
             rpe: wave.rpe,
-            targetWeight,
+            targetWeight: peakSetWeight,
             setWeights,
             setRepsList,
             isPyramid: true,
@@ -2443,10 +2376,7 @@
           : (wtVal !== '' ? `${wtVal} kg` : 'Bodyweight');
         const rpeStr = prevLog.rpe ? ` @ RPE ${prevLog.rpe}` : '';
 
-        return {
-          label: cand.label,
-          summary: `${wtStr} × ${repsList}${rpeStr}`
-        };
+        return { label: cand.label, summary: `${wtStr} × ${repsList}${rpeStr}` };
       }
       return null;
     }
@@ -2604,10 +2534,14 @@
         const maxRpeForBase = isPeakWeek ? 8.5 : (mode === 'aggressive' ? 9.5 : 9);
 
         if (!isDeloadWeek && ex.type === 'main' && ex.liftId && rpeNum <= maxRpeForBase) {
-          const currentBase = Number(state.baseWeights[ex.liftId] || 0);
-          const impliedBase = Math.round((adjusted1rm * 0.75) / step) * step;
+          const activeR = getActiveRoutine();
+          const activeModel = getActivePeriodization(activeR);
+          const currentBase = getRoutineLiftBase(ex.liftId, activeR);
+          const impliedBase = (activeModel && activeModel.isPyramid)
+            ? Math.round(adjusted1rm / step) * step
+            : Math.round((adjusted1rm * 0.75) / step) * step;
           if (impliedBase > currentBase) {
-            state.baseWeights[ex.liftId] = impliedBase;
+            setRoutineLiftBase(ex.liftId, impliedBase, activeR);
           }
         }
       }
@@ -2786,54 +2720,106 @@
     }
 
     // =========================================================================
-    // 5. REST TIMER ENGINE
+    // 5. UNOBTRUSIVE INLINE EXERCISE REST TIMER
     // =========================================================================
-    let timerState = {
+    let activeInlineTimer = {
+      exIdx: null,
       remaining: 0,
       total: 0,
-      label: '',
       intervalId: null
     };
 
-    function formatSeconds(sec) {
+    function formatRestClock(sec) {
       const s = Math.max(0, Math.floor(sec));
       const m = Math.floor(s / 60);
       const rem = s % 60;
       return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
     }
 
-    function startTimer(seconds, label = 'Rest Timer') {
-      clearInterval(timerState.intervalId);
-      timerState.total = seconds;
-      timerState.remaining = seconds;
-      timerState.label = label;
+    function updateInlineRestDOM() {
+      const el = document.getElementById('inline-rest-clock');
+      const bar = document.getElementById('inline-rest-bar');
+      if (!el || !bar) return;
+      el.textContent = formatRestClock(activeInlineTimer.remaining);
+      bar.classList.toggle('done', activeInlineTimer.remaining <= 0);
+    }
 
-      const bar = document.getElementById('timer-bar');
-      bar.classList.remove('hidden', 'finished');
-      document.getElementById('timer-label').textContent = `Rest • ${label}`;
-      document.getElementById('timer-display').textContent = formatSeconds(timerState.remaining);
+    function startInlineRest(exIdx, seconds) {
+      const sec = Math.max(10, Number(seconds) || 90);
+      clearInterval(activeInlineTimer.intervalId);
+      activeInlineTimer.exIdx = exIdx;
+      activeInlineTimer.total = sec;
+      activeInlineTimer.remaining = sec;
+      renderWorkout();
 
-      timerState.intervalId = setInterval(() => {
-        timerState.remaining -= 1;
-        document.getElementById('timer-display').textContent = formatSeconds(timerState.remaining);
-        if (timerState.remaining <= 0) {
-          clearInterval(timerState.intervalId);
-          bar.classList.add('finished');
-          document.getElementById('timer-label').textContent = `Ready • ${label}`;
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      activeInlineTimer.intervalId = setInterval(() => {
+        activeInlineTimer.remaining -= 1;
+        if (activeInlineTimer.remaining <= 0) {
+          activeInlineTimer.remaining = 0;
+          clearInterval(activeInlineTimer.intervalId);
+          activeInlineTimer.intervalId = null;
+          if (navigator.vibrate) navigator.vibrate([120, 70, 120]);
         }
+        updateInlineRestDOM();
       }, 1000);
     }
 
-    function adjustTimer(delta) {
-      timerState.remaining = Math.max(5, timerState.remaining + delta);
-      document.getElementById('timer-bar').classList.remove('finished');
-      document.getElementById('timer-display').textContent = formatSeconds(timerState.remaining);
+    function nudgeInlineRest(delta) {
+      if (activeInlineTimer.exIdx === null) return;
+      activeInlineTimer.remaining = Math.max(5, activeInlineTimer.remaining + delta);
+      if (!activeInlineTimer.intervalId && activeInlineTimer.remaining > 0) {
+        activeInlineTimer.intervalId = setInterval(() => {
+          activeInlineTimer.remaining -= 1;
+          if (activeInlineTimer.remaining <= 0) {
+            activeInlineTimer.remaining = 0;
+            clearInterval(activeInlineTimer.intervalId);
+            activeInlineTimer.intervalId = null;
+            if (navigator.vibrate) navigator.vibrate([120, 70, 120]);
+          }
+          updateInlineRestDOM();
+        }, 1000);
+      }
+      updateInlineRestDOM();
     }
 
-    function stopTimer() {
-      clearInterval(timerState.intervalId);
-      document.getElementById('timer-bar').classList.add('hidden');
+    function clearInlineRest() {
+      clearInterval(activeInlineTimer.intervalId);
+      activeInlineTimer.intervalId = null;
+      activeInlineTimer.exIdx = null;
+      activeInlineTimer.remaining = 0;
+      activeInlineTimer.total = 0;
+      renderWorkout();
+    }
+
+    function renderInlineRestHTML(exIdx, defaultSec) {
+      const sec = Number(defaultSec) || 90;
+      if (activeInlineTimer.exIdx !== exIdx) {
+        return `
+          <button type="button" class="icon-pill-btn" onclick="startInlineRest(${exIdx}, ${sec})" title="Start ${sec}s rest timer inside this card">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+            <span>${sec}s</span>
+          </button>
+        `;
+      }
+      return '';
+    }
+
+    function renderActiveInlineRestBanner(exIdx) {
+      if (activeInlineTimer.exIdx !== exIdx) return '';
+      const isDone = activeInlineTimer.remaining <= 0;
+      return `
+        <div class="inline-rest-bar ${isDone ? 'done' : ''}" id="inline-rest-bar">
+          <div>
+            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-secondary);">${isDone ? 'Rest Ready' : 'Resting'}</span>
+            <span class="inline-rest-time" id="inline-rest-clock" style="margin-left:6px;">${formatRestClock(activeInlineTimer.remaining)}</span>
+          </div>
+          <div class="inline-rest-actions">
+            <button type="button" class="inline-rest-btn" onclick="nudgeInlineRest(-15)">-15s</button>
+            <button type="button" class="inline-rest-btn" onclick="nudgeInlineRest(15)">+15s</button>
+            <button type="button" class="inline-rest-btn" onclick="clearInlineRest()">✕</button>
+          </div>
+        </div>
+      `;
     }
 
     // =========================================================================
@@ -3029,10 +3015,7 @@
                   <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
                   <span>Plates</span>
                 </button>` : ''}
-                <button type="button" class="icon-pill-btn" onclick="startTimer(${ex.rest}, '${ex.name.replace(/'/g, "\\'")}')">
-                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
-                  <span>${ex.rest}s</span>
-                </button>
+                ${renderInlineRestHTML(idx, ex.rest)}
               </div>
             </div>
 
@@ -3046,6 +3029,8 @@
               </span>
               <span class="rx-rpe">RPE ${rx.rpe}</span>
             </div>
+
+            ${renderActiveInlineRestBanner(idx)}
 
             ${prevSession ? `
               <div class="last-session-hint">
@@ -3245,9 +3230,6 @@
         const rx = getPrescription(ex, state.cycle, state.week);
         if (!log.sets[setIdx].done) {
           log.sets[setIdx].done = true;
-          if (state.autoTimer) {
-            startTimer(ex.rest, ex.name);
-          }
         }
         applyAutoregulationAfterSet(ex, rx, log, setIdx);
       }
@@ -3286,11 +3268,10 @@
         setObj.autoregNote = '';
         setObj.autoregType = '';
       }
-
-      if (setObj.done && state.autoTimer) {
-        startTimer(ex.rest, ex.name);
-      }
       log.updatedAt = new Date().toISOString();
+      if (setObj.done && state.autoStartRest) {
+        startInlineRest(exIdx, ex.rest);
+      }
       let prHitToggle = null;
       if (setObj.done) {
         prHitToggle = checkAndAwardRepOrWeightPR(ex, exIdx, log);
@@ -3326,9 +3307,6 @@
       }
       log.updatedAt = new Date().toISOString();
       saveState();
-      if (state.autoTimer) {
-        startTimer(ex.rest, ex.name);
-      }
       const prHitAll = checkAndAwardRepOrWeightPR(ex, exIdx, log);
       renderWorkout();
       const kiMsg = syncWorkoutCompletionToKi();
@@ -3362,7 +3340,35 @@
       return +(w * (1 + r / 30)).toFixed(1);
     }
 
-    function computeAnalytics() {
+    function getSelectedStatsRoutines(scopeVal) {
+      const activeR = getActiveRoutine();
+      if (scopeVal === 'all') {
+        return { routines: Object.values(state.routines), baseRoutine: activeR, label: 'All Routines' };
+      }
+      if (scopeVal && scopeVal !== 'active' && state.routines[scopeVal]) {
+        const chosen = state.routines[scopeVal];
+        return { routines: [chosen], baseRoutine: chosen, label: chosen.name };
+      }
+      return { routines: [activeR], baseRoutine: activeR, label: activeR ? activeR.name : 'Active Routine' };
+    }
+
+    function syncStatsRoutineOptions() {
+      const sel = document.getElementById('stats-routine-select');
+      if (!sel) return;
+      const prevVal = sel.value || 'active';
+      const activeR = getActiveRoutine();
+      const routineList = Object.values(state.routines);
+      const opts = [
+        `<option value="active">Active Routine (${activeR ? activeR.name : 'Current'})</option>`,
+        `<option value="all">All Routines Combined</option>`,
+        ...routineList.map(r => `<option value="${r.id}">${r.name}</option>`)
+      ];
+      sel.innerHTML = opts.join('');
+      const validValues = new Set(['active', 'all', ...routineList.map(r => r.id)]);
+      sel.value = validValues.has(prevVal) ? prevVal : 'active';
+    }
+
+    function computeAnalytics(routinesList = [getActiveRoutine()]) {
       const liftCycles = {
         bench: Array(6).fill(null),
         deadlift: Array(6).fill(null),
@@ -3373,12 +3379,12 @@
       const cycleVolumes = Array(6).fill(0);
       let totalCompletedSets = 0;
 
-      Object.values(state.routines).forEach(routine => {
+      (routinesList || []).filter(Boolean).forEach(routine => {
         const rDays = routine.days || {};
         for (let c = 1; c <= 6; c++) {
           for (let w = 1; w <= 4; w++) {
             Object.entries(rDays).forEach(([dayKey, dayObj]) => {
-              dayObj.exercises.forEach((ex, idx) => {
+              (dayObj.exercises || []).forEach((ex, idx) => {
                 const key = getLogKey(c, w, dayKey, idx, routine.id);
                 const log = state.logs[key];
                 if (!log || !Array.isArray(log.sets)) return;
@@ -3415,14 +3421,17 @@
     }
 
     function renderAnalytics() {
-      if (typeof Chart === 'undefined') return;
-      const { liftCycles, cycleVolumes, totalCompletedSets } = computeAnalytics();
+      syncStatsRoutineOptions();
+      const selEl = document.getElementById('stats-routine-select');
+      const scopeVal = selEl ? selEl.value : 'active';
+      const { routines: targetRoutines, baseRoutine: activeRoutineForStats, label: scopeLabel } = getSelectedStatsRoutines(scopeVal);
+      const { liftCycles, cycleVolumes, totalCompletedSets } = computeAnalytics(targetRoutines);
 
       let big3Total = 0;
       ['bench', 'squat', 'deadlift'].forEach(id => {
         const loggedVals = liftCycles[id].filter(v => v !== null);
         const latestActual = loggedVals.length > 0 ? loggedVals[loggedVals.length - 1] : null;
-        big3Total += latestActual !== null ? latestActual : calcEpley1RM(state.baseWeights[id], 6);
+        big3Total += latestActual !== null ? latestActual : calcEpley1RM(getRoutineLiftBase(id, activeRoutineForStats), 6);
       });
 
       const currentCycleVol = Math.round(cycleVolumes[state.cycle - 1]);
@@ -3431,12 +3440,12 @@
         <div class="kpi-card">
           <div class="kpi-label">Big 3 Est. Total</div>
           <div class="kpi-val mono">${big3Total.toFixed(1)} kg</div>
-          <div class="kpi-sub">Bench + Squat + Deadlift</div>
+          <div class="kpi-sub">${scopeLabel}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Cycle ${state.cycle} Volume</div>
           <div class="kpi-val mono">${currentCycleVol.toLocaleString()} kg</div>
-          <div class="kpi-sub">${totalCompletedSets} sets logged total</div>
+          <div class="kpi-sub">${totalCompletedSets} sets in ${scopeLabel}</div>
         </div>
       `;
 
@@ -3448,7 +3457,7 @@
         return `
           <tr>
             <td style="font-weight:700;">${lift.name}</td>
-            <td class="mono">${state.baseWeights[lift.id]} kg</td>
+            <td class="mono">${getRoutineLiftBase(lift.id, activeRoutineForStats)} kg</td>
             <td class="mono" style="color:${current !== null ? '#2dd4bf' : 'var(--text-muted)'};font-weight:700;">${current !== null ? current + ' kg' : '—'}</td>
             <td class="mono" style="color:${gain !== null && gain >= 0 ? '#6ee7b7' : 'var(--text-muted)'};">${gain !== null ? (gain >= 0 ? '+' + gain : gain) + ' kg' : 'Not logged'}</td>
           </tr>
@@ -3464,15 +3473,35 @@
         </table>
       `;
 
+      const e1rmCanvas = document.getElementById('e1rmChart');
+      const e1rmFallback = document.getElementById('e1rm-chart-fallback');
+      const volCanvas = document.getElementById('volumeChart');
+      const volFallback = document.getElementById('volume-chart-fallback');
+
+      if (typeof Chart === 'undefined' || window.__chartLoadFailed) {
+        if (e1rmCanvas) e1rmCanvas.classList.add('hidden');
+        if (volCanvas) volCanvas.classList.add('hidden');
+        if (e1rmFallback) {
+          e1rmFallback.classList.remove('hidden');
+          e1rmFallback.innerHTML = 'Chart.js unavailable offline — view your per-lift e1RM progression in the summary table below.';
+        }
+        if (volFallback) {
+          volFallback.classList.remove('hidden');
+          volFallback.innerHTML = ['Cycle 1','Cycle 2','Cycle 3','Cycle 4','Cycle 5','Cycle 6']
+            .map((lbl, i) => `<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>${lbl}</span><span class="mono">${Math.round(cycleVolumes[i]).toLocaleString()} kg</span></div>`)
+            .join('');
+        }
+        return;
+      }
+
+      if (e1rmCanvas) e1rmCanvas.classList.remove('hidden');
+      if (volCanvas) volCanvas.classList.remove('hidden');
+      if (e1rmFallback) e1rmFallback.classList.add('hidden');
+      if (volFallback) volFallback.classList.add('hidden');
+
       const selectedLift = document.getElementById('chart-lift-select').value;
       const labels = ['Cycle 1', 'Cycle 2', 'Cycle 3', 'Cycle 4', 'Cycle 5', 'Cycle 6'];
-      const colors = {
-        bench: '#14b8a6',
-        squat: '#10b981',
-        deadlift: '#f59e0b',
-        ohp: '#a855f7',
-        row: '#ec4899'
-      };
+      const colors = { bench: '#14b8a6', squat: '#10b981', deadlift: '#f59e0b', ohp: '#a855f7', row: '#ec4899' };
 
       const liftKeys = selectedLift === 'all' ? Object.keys(MAIN_LIFTS) : [selectedLift];
       const datasets = liftKeys.map(id => ({
@@ -3486,7 +3515,7 @@
         spanGaps: false
       }));
 
-      const ctx1 = document.getElementById('e1rmChart').getContext('2d');
+      const ctx1 = e1rmCanvas.getContext('2d');
       if (e1rmChartInstance) e1rmChartInstance.destroy();
       e1rmChartInstance = new Chart(ctx1, {
         type: 'line',
@@ -3507,7 +3536,7 @@
         }
       });
 
-      const ctx2 = document.getElementById('volumeChart').getContext('2d');
+      const ctx2 = volCanvas.getContext('2d');
       if (volumeChartInstance) volumeChartInstance.destroy();
       volumeChartInstance = new Chart(ctx2, {
         type: 'bar',
@@ -3544,8 +3573,12 @@
       ['routines', 'guide', 'autoreg', 'forms', 'app'].forEach(name => {
         const panel = document.getElementById(`settings-subtab-${name}`);
         const btn = document.getElementById(`subtab-btn-${name}`);
-        if (panel) panel.classList.toggle('hidden', name !== sub);
-        if (btn) btn.classList.toggle('active', name === sub);
+        const isTarget = name === sub;
+        if (panel) {
+          panel.classList.toggle('hidden', !isTarget);
+          if (isTarget) triggerAppleAnim(panel, 'appleSubtabEnter', 210);
+        }
+        if (btn) btn.classList.toggle('active', isTarget);
       });
       renderSettings();
     }
@@ -3573,10 +3606,7 @@
       const r = state.routines[editingRoutineId];
       if (!r) return;
       const current = getRoutineAutoregConfig(r);
-      r.autoregulation = {
-        ...current,
-        [field]: val
-      };
+      r.autoregulation = { ...current, [field]: val };
       saveState();
       renderSettings();
     }
@@ -3652,10 +3682,7 @@
     function toggleActiveRoutineAutoreg(enabled) {
       const r = getActiveRoutine();
       if (!r) return;
-      r.autoregulation = {
-        ...getRoutineAutoregConfig(r),
-        enabled: !!enabled
-      };
+      r.autoregulation = { ...getRoutineAutoregConfig(r), enabled: !!enabled };
       saveState();
       renderAutoregGuideTab();
       showToast(enabled ? `Autoregulation enabled on "${r.name}"` : `Autoregulation disabled on "${r.name}"`);
@@ -3664,11 +3691,7 @@
     function applyAutoregModeToActiveRoutine(modeId) {
       const r = getActiveRoutine();
       if (!r || !AUTOREG_MODES[modeId]) return;
-      r.autoregulation = {
-        ...getRoutineAutoregConfig(r),
-        enabled: true,
-        mode: modeId
-      };
+      r.autoregulation = { ...getRoutineAutoregConfig(r), enabled: true, mode: modeId };
       saveState();
       renderAutoregGuideTab();
       showToast(`Set "${r.name}" autoregulation to ${AUTOREG_MODES[modeId].short}`);
@@ -3700,20 +3723,17 @@
               ${isCurrent ? '<span class="badge badge-main">Active Routine</span>' : `<span class="badge badge-slot">${model.short}</span>`}
             </div>
             <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:6px;">${model.description}</div>
-
             <div class="guide-meta-list">
               <div class="guide-meta-item"><strong>Why &amp; How It Works:</strong> ${model.whyItWorks}</div>
               <div class="guide-meta-item"><strong>How to Use It:</strong> ${model.howToUse}</div>
               <div class="guide-meta-item"><strong>Best For:</strong> ${model.bestFor}</div>
             </div>
-
             <table class="wave-table">
               <thead>
                 <tr><th>Wk</th><th>Phase</th><th>Sets × Reps</th><th>Target</th></tr>
               </thead>
               <tbody>${scheduleRows}</tbody>
             </table>
-
             ${!isCurrent ? `
               <div style="margin-top:9px;">
                 <button type="button" class="secondary-btn" style="width:100%;" onclick="applyPeriodizationToActiveRoutine('${model.id}')">Use "${model.short}" on ${activeRoutine.name}</button>
@@ -3730,7 +3750,7 @@
             Periodization controls how <strong>sets, reps, and weights</strong> shift across Weeks 1–4 of a mesocycle (and across Cycles 1–6) on your main compound lifts. Accessories progress via double progression (hitting the top of the rep range across all working sets unlocks a +2.5 kg step-up).
           </div>
           <div style="font-size:11px;color:#99f6e4;">
-            Tip: Always match your lift's base/anchor input to the label shown in the Routine Editor (<strong>W1 Base</strong>, <strong>5RM Base</strong>, <strong>10RM Base</strong>, or <strong>1RM Anchor</strong>).
+            Tip: Always match your lift's base/anchor input to the label shown in the Routine Editor (<strong>W1 Base</strong>, <strong>5RM Base</strong>, <strong>10RM Base</strong>, or <strong>True 1RM</strong>).
           </div>
         </div>
         ${modelCards}
@@ -3842,9 +3862,9 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;">
               <span class="badge ${isMain ? 'badge-main' : 'badge-slot'}">#${ex.slot || (idx + 1)} • ${isMain ? activeModel.badge : 'Accessory'}</span>
               <div style="display:flex;gap:4px;">
-                ${idx > 0 ? `<button type="button" class="t-btn" style="padding:3px 7px;" onclick="moveRoutineExercise(${idx}, -1)">↑</button>` : ''}
-                ${idx < currentDayObj.exercises.length - 1 ? `<button type="button" class="t-btn" style="padding:3px 7px;" onclick="moveRoutineExercise(${idx}, 1)">↓</button>` : ''}
-                <button type="button" class="t-btn danger" style="padding:3px 7px;" onclick="removeRoutineExercise(${idx})">✕</button>
+                ${idx > 0 ? `<button type="button" class="inline-rest-btn" onclick="moveRoutineExercise(${idx}, -1)">↑</button>` : ''}
+                ${idx < currentDayObj.exercises.length - 1 ? `<button type="button" class="inline-rest-btn" onclick="moveRoutineExercise(${idx}, 1)">↓</button>` : ''}
+                <button type="button" class="inline-rest-btn" style="color:#fca5a5;" onclick="removeRoutineExercise(${idx})">✕</button>
               </div>
             </div>
 
@@ -3879,37 +3899,22 @@
               </div>
             ` : `
               <div style="margin-bottom:6px;">
-                <span style="font-size:9px;color:var(--text-muted);text-transform:uppercase;">Rest Timer (sec)</span>
+                <span style="font-size:9px;color:var(--text-muted);text-transform:uppercase;">Rest (sec)</span>
                 <input type="number" class="url-input" style="padding:5px 7px;" value="${ex.rest || 180}" onchange="updateRoutineExerciseField(${idx}, 'rest', Number(this.value))" />
               </div>
             `}
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.05);">
               <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#d8b4fe;cursor:pointer;">
-                <input
-                  type="checkbox"
-                  ${ex.superset ? 'checked' : ''}
-                  onchange="updateRoutineExerciseField(${idx}, 'superset', this.checked)"
-                  style="accent-color:#a855f7;width:15px;height:15px;"
-                />
+                <input type="checkbox" ${ex.superset ? 'checked' : ''} onchange="updateRoutineExerciseField(${idx}, 'superset', this.checked)" style="accent-color:#a855f7;width:15px;height:15px;" />
                 <span>Superset</span>
               </label>
               <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#fcd34d;cursor:pointer;">
-                <input
-                  type="checkbox"
-                  ${ex.dropset ? 'checked' : ''}
-                  onchange="toggleRoutineExerciseDropset(${idx}, this.checked)"
-                  style="accent-color:#f59e0b;width:15px;height:15px;"
-                />
+                <input type="checkbox" ${ex.dropset ? 'checked' : ''} onchange="toggleRoutineExerciseDropset(${idx}, this.checked)" style="accent-color:#f59e0b;width:15px;height:15px;" />
                 <span>Dropset</span>
               </label>
               <label style="grid-column:span 2;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#2dd4bf;cursor:pointer;">
-                <input
-                  type="checkbox"
-                  ${(ex.prKiBump !== undefined ? ex.prKiBump : isMain) ? 'checked' : ''}
-                  onchange="updateRoutineExerciseField(${idx}, 'prKiBump', this.checked)"
-                  style="accent-color:#14b8a6;width:15px;height:15px;"
-                />
+                <input type="checkbox" ${(ex.prKiBump !== undefined ? ex.prKiBump : isMain) ? 'checked' : ''} onchange="updateRoutineExerciseField(${idx}, 'prKiBump', this.checked)" style="accent-color:#14b8a6;width:15px;height:15px;" />
                 <span>PR Ki Bump (+0.5 Ki bonus on new weight or rep PR)</span>
               </label>
             </div>
@@ -3930,7 +3935,7 @@
                 <input
                   type="number"
                   step="0.5"
-                  value="${state.baseWeights[lift.id]}"
+                  value="${getRoutineLiftBase(lift.id, routine)}"
                   onchange="updateBaseWeight('${lift.id}', this.value)"
                   style="width:74px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-main);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13.5px;padding:5px 7px;text-align:center;"
                 />
@@ -4008,11 +4013,7 @@
                 <div style="font-size:10.5px;color:var(--text-secondary);">Auto-adjust remaining set weights &amp; reps from RPE and reps</div>
               </div>
               <label class="toggle-switch" aria-label="Toggle routine autoregulation">
-                <input
-                  type="checkbox"
-                  ${arCfg.enabled ? 'checked' : ''}
-                  onchange="updateRoutineAutoregField('enabled', this.checked)"
-                />
+                <input type="checkbox" ${arCfg.enabled ? 'checked' : ''} onchange="updateRoutineAutoregField('enabled', this.checked)" />
                 <span class="toggle-slider"></span>
               </label>
             </div>
@@ -4033,21 +4034,11 @@
 
               <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.05);">
                 <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-main);cursor:pointer;">
-                  <input
-                    type="checkbox"
-                    ${arCfg.weekScaling !== false ? 'checked' : ''}
-                    onchange="updateRoutineAutoregField('weekScaling', this.checked)"
-                    style="accent-color:#14b8a6;width:14px;height:14px;"
-                  />
+                  <input type="checkbox" ${arCfg.weekScaling !== false ? 'checked' : ''} onchange="updateRoutineAutoregField('weekScaling', this.checked)" style="accent-color:#14b8a6;width:14px;height:14px;" />
                   <span>Adapt rules by week (Base/Build vs. Peak vs. Deload)</span>
                 </label>
                 <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-main);cursor:pointer;">
-                  <input
-                    type="checkbox"
-                    ${arCfg.baseNudge !== false ? 'checked' : ''}
-                    onchange="updateRoutineAutoregField('baseNudge', this.checked)"
-                    style="accent-color:#14b8a6;width:14px;height:14px;"
-                  />
+                  <input type="checkbox" ${arCfg.baseNudge !== false ? 'checked' : ''} onchange="updateRoutineAutoregField('baseNudge', this.checked)" style="accent-color:#14b8a6;width:14px;height:14px;" />
                   <span>Silently nudge main lift base weight on strong sets</span>
                 </label>
               </div>
@@ -4096,13 +4087,43 @@
       showToast(`Activated "${state.routines[routineId].name}"`);
     }
 
+    function getRoutineBaseWeights(routine = getActiveRoutine()) {
+      const defaults = {
+        bench: (state.baseWeights && state.baseWeights.bench) ?? MAIN_LIFTS.bench.defaultBase,
+        deadlift: (state.baseWeights && state.baseWeights.deadlift) ?? MAIN_LIFTS.deadlift.defaultBase,
+        row: (state.baseWeights && state.baseWeights.row) ?? MAIN_LIFTS.row.defaultBase,
+        ohp: (state.baseWeights && state.baseWeights.ohp) ?? MAIN_LIFTS.ohp.defaultBase,
+        squat: (state.baseWeights && state.baseWeights.squat) ?? MAIN_LIFTS.squat.defaultBase
+      };
+      return { ...defaults, ...((routine && routine.baseWeights) || {}) };
+    }
+
+    function getRoutineLiftBase(liftId, routine = getActiveRoutine()) {
+      if (!liftId || !MAIN_LIFTS[liftId]) return 0;
+      const bw = getRoutineBaseWeights(routine);
+      return Number(bw[liftId] ?? MAIN_LIFTS[liftId].defaultBase);
+    }
+
+    function setRoutineLiftBase(liftId, val, routine = getActiveRoutine()) {
+      if (!routine || !liftId || !MAIN_LIFTS[liftId]) return;
+      const num = Number(val);
+      if (!(num > 0)) return;
+      routine.baseWeights = { ...getRoutineBaseWeights(routine), [liftId]: num };
+      if (routine.id === 'default_4day') {
+        state.baseWeights[liftId] = num;
+      }
+    }
+
     function updateBaseWeight(liftId, val) {
       const num = Number(val);
-      if (num > 0) {
-        state.baseWeights[liftId] = num;
+      const routine = (editingRoutineId && state.routines[editingRoutineId])
+        ? state.routines[editingRoutineId]
+        : getActiveRoutine();
+      if (num > 0 && routine) {
+        setRoutineLiftBase(liftId, num, routine);
         saveState();
         renderSettings();
-        showToast(`${MAIN_LIFTS[liftId].name} base updated to ${num} kg`);
+        showToast(`${MAIN_LIFTS[liftId].name} base (${routine.name}) updated to ${num} kg`);
       }
     }
 
@@ -4133,13 +4154,8 @@
         id: newId,
         name: orig.name + ' (Copy)',
         periodization: orig.periodization || 'wave_3_1',
-        autoregulation: {
-          enabled: true,
-          mode: 'balanced',
-          weekScaling: true,
-          baseNudge: true,
-          ...(orig.autoregulation || {})
-        },
+        baseWeights: getRoutineBaseWeights(orig),
+        autoregulation: { enabled: true, mode: 'balanced', weekScaling: true, baseNudge: true, ...(orig.autoregulation || {}) },
         description: orig.description,
         _userCustomizedDays: true,
         days: JSON.parse(JSON.stringify(orig.days))
@@ -4158,12 +4174,14 @@
         id: newId,
         name: 'Custom Split',
         periodization: 'wave_3_1',
-        autoregulation: {
-          enabled: true,
-          mode: 'balanced',
-          weekScaling: true,
-          baseNudge: true
+        baseWeights: {
+          bench: MAIN_LIFTS.bench.defaultBase,
+          deadlift: MAIN_LIFTS.deadlift.defaultBase,
+          row: MAIN_LIFTS.row.defaultBase,
+          ohp: MAIN_LIFTS.ohp.defaultBase,
+          squat: MAIN_LIFTS.squat.defaultBase
         },
+        autoregulation: { enabled: true, mode: 'balanced', weekScaling: true, baseNudge: true },
         description: 'Custom training program',
         _userCustomizedDays: true,
         days: {
@@ -4252,9 +4270,7 @@
     }
 
     function reindexSlots(exercises) {
-      exercises.forEach((ex, i) => {
-        ex.slot = String(i + 1);
-      });
+      exercises.forEach((ex, i) => { ex.slot = String(i + 1); });
     }
 
     function addRoutineExercise() {
@@ -4365,12 +4381,6 @@
       saveState();
     }
 
-    function toggleAutoTimer(enabled) {
-      state.autoTimer = enabled;
-      saveState();
-      showToast(enabled ? 'Auto-start rest timer enabled' : 'Manual rest timer enabled');
-    }
-
     function renderAppBackupTab() {
       const container = document.getElementById('settings-subtab-app');
       container.innerHTML = `
@@ -4398,11 +4408,11 @@
         <div class="chart-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <div style="font-size:13.5px;font-weight:800;margin-bottom:2px;">Auto-Start Rest Timer</div>
-              <div style="font-size:11.5px;color:var(--text-secondary);">Automatically start countdown when checking off a set. Turn off to start timers manually.</div>
+              <div style="font-size:13.5px;font-weight:800;margin-bottom:2px;">Auto-Start Rest on Set Check</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">Start the inline card rest timer automatically when checking a set (off by default).</div>
             </div>
-            <label class="toggle-switch" aria-label="Toggle auto-start rest timer">
-              <input type="checkbox" ${state.autoTimer ? 'checked' : ''} onchange="toggleAutoTimer(this.checked)" />
+            <label class="toggle-switch" aria-label="Toggle auto-start inline rest timer">
+              <input type="checkbox" ${state.autoStartRest ? 'checked' : ''} onchange="state.autoStartRest=this.checked;saveState();" />
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -4539,13 +4549,24 @@
     // =========================================================================
     // 9. TAB NAVIGATION & INITIALIZATION
     // =========================================================================
+    function triggerAppleAnim(el, animName, durationMs = 240) {
+      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = `${animName} ${durationMs}ms var(--ease-spring) both`;
+    }
+
     function switchTab(tabName) {
       currentTab = tabName;
       ['workout', 'forms', 'stats', 'settings'].forEach(t => {
         const view = document.getElementById(`tab-${t}`);
         const nav = document.getElementById(`nav-${t}`);
-        if (view) view.classList.toggle('hidden', t !== tabName);
-        if (nav) nav.classList.toggle('active', t === tabName);
+        const isTarget = t === tabName;
+        if (view) {
+          view.classList.toggle('hidden', !isTarget);
+          if (isTarget) triggerAppleAnim(view, 'appleTabEnter', 240);
+        }
+        if (nav) nav.classList.toggle('active', isTarget);
       });
 
       renderHeader();
@@ -4577,8 +4598,12 @@
       renderAnalytics();
     });
 
+    document.getElementById('stats-routine-select').addEventListener('change', () => {
+      renderAnalytics();
+    });
+
     // =========================================================================
-    // 10. TRANSFORMATION TRACKER, PR BUMPS & INDEXEDDB SPRITE STORAGE
+    // 10. DRAGON BALL TRANSFORMATION TRACKER & INDEXEDDB SPRITE STORAGE
     // =========================================================================
     const KI_STORAGE_KEY = 'ultrainstinct_ki_tracker_v1';
     const SPRITES_DB_NAME = 'dbz_sprites_db';
@@ -4662,21 +4687,6 @@
 
       Object.entries(state.logs || {}).forEach(([k, lg]) => {
         if (k === currentLogKey || !lg || !Array.isArray(lg.sets)) return;
-        const matched = Object.values(state.routines || {}).some(r =>
-          Object.values(r.days || {}).some(d =>
-            (d.exercises || []).some((e, idx) =>
-              getLogKey(
-                Number((k.match(/c(\d+)/) || [])[1] || 1),
-                Number((k.match(/_w(\d+)_/) || [])[1] || 1),
-                (k.match(/_w\d+_(.+)_ex\d+$/) || [])[1] || 'day1',
-                idx,
-                r.id
-              ) === k && normalizeExerciseNoteKey(e.name) === targetName
-            )
-          )
-        );
-        if (!matched && !currentLogKey.includes('_ex')) return;
-
         const fallbackWt = Number(lg.weight) || 0;
         lg.sets.forEach(s => {
           if (!s || !s.done) return;
@@ -4872,9 +4882,7 @@
         kiState.days[todayISO] = { gym: false, diet: false, perfectBonusAwarded: false };
       }
 
-      if (kiState.days[todayISO].gym) {
-        return null;
-      }
+      if (kiState.days[todayISO].gym) return null;
 
       const beforeSummary = getWeekKiSummary();
       const prevStageIdx = getCurrentStageIndex();
@@ -4897,9 +4905,7 @@
         kiState.days[todayISO].perfectBonusAwarded = true;
         addKiPoints(2);
         gained += 2;
-        if (kiState.senzuBeans < 2) {
-          kiState.senzuBeans += 1;
-        }
+        if (kiState.senzuBeans < 2) kiState.senzuBeans += 1;
         bonusText = ' +2 Perfect Week Bonus!';
       }
 
@@ -4928,9 +4934,7 @@
 
       const before = getWeekKiSummary();
       const prevStageIdx = getCurrentStageIndex();
-
       kiState.days[iso][habit] = !kiState.days[iso][habit];
-
       const after = getWeekKiSummary();
       const delta = after.weeklyKi - before.weeklyKi;
 
@@ -4981,37 +4985,45 @@
 
     function initSpritesDB() {
       return new Promise((resolve) => {
-        if (!window.indexedDB) return resolve(null);
-        const req = indexedDB.open(SPRITES_DB_NAME, SPRITES_DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(SPRITES_STORE)) {
-            db.createObjectStore(SPRITES_STORE, { keyPath: 'stageId' });
-          }
-        };
-        req.onsuccess = (e) => {
-          spritesDb = e.target.result;
-          resolve(spritesDb);
-        };
-        req.onerror = () => resolve(null);
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(SPRITES_DB_NAME, SPRITES_DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(SPRITES_STORE)) {
+              db.createObjectStore(SPRITES_STORE, { keyPath: 'stageId' });
+            }
+          };
+          req.onsuccess = (e) => {
+            spritesDb = e.target.result;
+            resolve(spritesDb);
+          };
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
       });
     }
 
     function loadAllSpritesFromDB() {
       if (!spritesDb) return Promise.resolve();
       return new Promise((resolve) => {
-        const tx = spritesDb.transaction(SPRITES_STORE, 'readonly');
-        const req = tx.objectStore(SPRITES_STORE).getAll();
-        req.onsuccess = () => {
-          (req.result || []).forEach((row) => {
-            if (row && row.blob) {
-              if (spriteUrls[row.stageId]) URL.revokeObjectURL(spriteUrls[row.stageId]);
-              spriteUrls[row.stageId] = URL.createObjectURL(row.blob);
-            }
-          });
+        try {
+          const tx = spritesDb.transaction(SPRITES_STORE, 'readonly');
+          const req = tx.objectStore(SPRITES_STORE).getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach((row) => {
+              if (row && row.blob) {
+                if (spriteUrls[row.stageId]) URL.revokeObjectURL(spriteUrls[row.stageId]);
+                spriteUrls[row.stageId] = URL.createObjectURL(row.blob);
+              }
+            });
+            resolve();
+          };
+          req.onerror = () => resolve();
+        } catch (e) {
           resolve();
-        };
-        req.onerror = () => resolve();
+        }
       });
     }
 
@@ -5020,10 +5032,14 @@
       spriteUrls[stageId] = URL.createObjectURL(blob);
       if (!spritesDb) return Promise.resolve();
       return new Promise((resolve) => {
-        const tx = spritesDb.transaction(SPRITES_STORE, 'readwrite');
-        tx.objectStore(SPRITES_STORE).put({ stageId, blob, updatedAt: Date.now() });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
+        try {
+          const tx = spritesDb.transaction(SPRITES_STORE, 'readwrite');
+          tx.objectStore(SPRITES_STORE).put({ stageId, blob, updatedAt: Date.now() });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
       });
     }
 
@@ -5034,10 +5050,14 @@
       }
       if (!spritesDb) return Promise.resolve();
       return new Promise((resolve) => {
-        const tx = spritesDb.transaction(SPRITES_STORE, 'readwrite');
-        tx.objectStore(SPRITES_STORE).delete(stageId);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
+        try {
+          const tx = spritesDb.transaction(SPRITES_STORE, 'readwrite');
+          tx.objectStore(SPRITES_STORE).delete(stageId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
       });
     }
 
@@ -5069,9 +5089,7 @@
       const prevStage = getCurrentStageIndex();
       addKiPoints(amount);
       const newStage = getCurrentStageIndex();
-      if (newStage > prevStage) {
-        pendingTransformBurst = true;
-      }
+      if (newStage > prevStage) pendingTransformBurst = true;
       saveKiState();
       renderFormsSettingsTab();
       if (currentTab === 'forms') renderFormsTracker();
@@ -5183,7 +5201,7 @@
       const nextStage = KI_STAGES[stageIdx + 1] || null;
       const summary = getWeekKiSummary();
       const drain = getDecayAmount(summary.weeklyKi);
-      const lowKiRisk = summary.weeklyKi < 16;
+      const lowKiRisk = summary.weeklyKi < 8;
 
       const todayISO = getLocalISODate();
       if (!summary.weekDays.some(d => d.iso === kiState.selectedDateISO)) {
@@ -5216,7 +5234,7 @@
       if (summary.isPerfect) {
         decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">Perfect Week (+2 Bonus)</span>`;
       } else if (!lowKiRisk) {
-        decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">16+ Ki Safe (0 Decay)</span>`;
+        decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">Safe (0 Decay)</span>`;
       } else if (kiState.senzuShieldActive) {
         decayStatusHtml = `<span style="color:#6ee7b7;font-weight:700;">Protected by Senzu</span>`;
       } else {
@@ -5388,7 +5406,7 @@
                 ${url ? 'Swap' : 'Upload'}
                 <input type="file" accept="image/gif,image/png,image/webp,image/jpeg" style="display:none;" onchange="handleFormSpriteUpload(${st.id}, event)" />
               </label>
-              ${url ? `<button type="button" class="t-btn danger" style="padding:6px 8px;font-size:11px;" onclick="handleFormSpriteRemove(${st.id})">✕</button>` : ''}
+              ${url ? `<button type="button" class="inline-rest-btn" style="color:#fca5a5;" onclick="handleFormSpriteRemove(${st.id})">✕</button>` : ''}
             </div>
           </div>
         `;
@@ -5439,7 +5457,7 @@
             <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <button type="button" class="secondary-btn" onclick="simEndOfWeekDecay()">Simulate End of Week Decay</button>
               <button type="button" class="secondary-btn" style="border-color:var(--blue-border);color:#2dd4bf;" onclick="simAddTestKi(5)">+5 Test Ki</button>
-              <button type="button" class="t-btn danger" style="grid-column:span 2;padding:8px;" onclick="simResetKiProgress()">Reset Ki Progress</button>
+              <button type="button" class="secondary-btn" style="grid-column:span 2;color:#fca5a5;" onclick="simResetKiProgress()">Reset Ki Progress</button>
             </div>
           ` : ''}
         </div>
