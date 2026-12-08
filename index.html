@@ -1980,7 +1980,7 @@
 
       <div id="settings-version-footer" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--text-muted);">
         <span>Ultra Instinct PWA</span>
-        <span class="mono" style="color:var(--text-secondary);">v5.20</span>
+        <span class="mono" style="color:var(--text-secondary);">v5.24</span>
       </div>
 
     </section>
@@ -2144,7 +2144,7 @@
     // 2. PROGRAM DATA MODEL (4-DAY STRENGTH & ARM HYPERTROPHY TRACKER)
     // =========================================================================
     const STORAGE_KEY = 'ironwave_tracker_v2';
-    const APP_VERSION = 'v5.20';
+    const APP_VERSION = 'v5.24';
 
     const MAIN_LIFTS = {
       bench: {
@@ -2248,6 +2248,51 @@
           { slot: '1', type: 'main', liftId: 'squat', name: 'Barbell Back Squat', rest: 210, cue: '', prKiBump: true },
           { slot: '2', type: 'acc', name: 'Lying/Seated Hamstring Curls', sets: 3, reps: '10–15', topRep: 15, rpe: '8–9', rest: 90, cue: '', prKiBump: false },
           { slot: '3', type: 'acc', name: 'Dumbbell Curls', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', prKiBump: false }
+        ]
+      }
+    };
+
+        const HYBRID_PEAK_DAYS = {
+      day1: {
+        label: 'Day 1: Heavy Bench & Pause Squat',
+        focus: 'Bench (Primary) + Pause Squat (Tech) + Lat Pulldown + Arms',
+        exercises: [
+          { slot: '1', type: 'main', liftId: 'bench', name: 'Barbell Bench Press', rest: 180, cue: 'Primary heavy reverse-pyramid top set', prKiBump: true },
+          { slot: '2', type: 'acc', name: 'Pause Back Squat (2-Sec)', sets: 3, reps: '4–6', topRep: 6, rpe: '7.5–8', rest: 150, stepIncrement: 5, cue: 'Submaximal 2-sec pause in the hole for bottom-end drive', prKiBump: false },
+          { slot: '3', type: 'acc', name: 'Lat Pulldown', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', prKiBump: false },
+          { slot: '4', type: 'acc', name: 'Skullcrusher with EZ Bar', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false },
+          { slot: '5', type: 'acc', name: 'Incline Dumbbell Curls', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false }
+        ]
+      },
+      day2: {
+        label: 'Day 2: Heavy Deadlift & Slower Technique OHP',
+        focus: 'Deadlift (1x/wk Primary) + Slower OHP (Tech) + Row + Curls',
+        exercises: [
+          { slot: '1', type: 'main', liftId: 'deadlift', name: 'Conventional Deadlift', rest: 210, cue: 'Once-weekly heavy hinge focus', prKiBump: true },
+          { slot: '2', type: 'acc', name: 'Barbell Overhead Press', secondaryLiftId: 'ohp', secondaryLoadFactor: 0.85, sets: 3, reps: '5–8', topRep: 8, rpe: '7–7.5', rest: 150, cue: 'Slower, deliberate technique sets without grinding', prKiBump: false },
+          { slot: '3', type: 'acc', name: 'Chest-Supported Row', sets: 3, reps: '8–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', superset: true, prKiBump: false },
+          { slot: '4', type: 'acc', name: 'Hammer Curls', sets: 3, reps: '10–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false }
+        ]
+      },
+      day3: {
+        label: 'Day 3: Heavy Squat & Close-Grip Bench',
+        focus: 'Squat (Primary) + Close-Grip/Pause Bench + Incline + Arms',
+        exercises: [
+          { slot: '1', type: 'main', liftId: 'squat', name: 'Barbell Back Squat', rest: 210, cue: 'Primary heavy reverse-pyramid squat session', prKiBump: true },
+          { slot: '2', type: 'acc', name: 'Close-Grip Barbell Bench Press', sets: 3, reps: '5–8', topRep: 8, rpe: '7.5–8', rest: 150, stepIncrement: 2.5, cue: 'Lockout and bar-path reinforcement (keep 2–3 reps in reserve)', prKiBump: false },
+          { slot: '3', type: 'acc', name: 'Incline Machine Press', sets: 3, reps: '8–12', topRep: 12, rpe: '8', rest: 120, cue: 'Stop 1–2 reps shy of failure to keep shoulders fresh for Day 4 OHP', prKiBump: false },
+          { slot: '4', type: 'acc', name: 'Cable Tricep Pushdowns', sets: 3, reps: '10–15', topRep: 15, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false },
+          { slot: '5', type: 'acc', name: 'Dumbbell Curls', sets: 3, reps: '8–12', topRep: 12, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false }
+        ]
+      },
+      day4: {
+        label: 'Day 4: Heavy OHP & Lower Volume',
+        focus: 'OHP (Primary) + Leg Press + Hamstring Curls + Curls',
+        exercises: [
+          { slot: '1', type: 'main', liftId: 'ohp', name: 'Barbell Overhead Press', rest: 180, cue: 'Primary heavy reverse-pyramid overhead press', prKiBump: true },
+          { slot: '2', type: 'acc', name: 'Leg Press', sets: 3, reps: '10–12', topRep: 12, rpe: '8–9', rest: 120, cue: '', prKiBump: false },
+          { slot: '3', type: 'acc', name: 'Lying/Seated Hamstring Curls', sets: 3, reps: '10–15', topRep: 15, rpe: '8–9', rest: 90, cue: '', superset: true, prKiBump: false },
+          { slot: '4', type: 'acc', name: 'Cable Bicep Curl', sets: 3, reps: '10–15', topRep: 15, rpe: '9', rest: 90, cue: '', superset: true, prKiBump: false }
         ]
       }
     };
@@ -2577,6 +2622,27 @@
           },
           description: '4-Day Strength & Arm Hypertrophy split with reverse pyramid wave loading',
           days: JSON.parse(JSON.stringify(DEFAULT_DAYS))
+        },
+        hybrid_april_peak: {
+          id: 'hybrid_april_peak',
+          name: '4-Day Strength Peak (2x S/B/O)',
+          mechanicPackage: 'silent_rpe_flow',
+          periodization: 'reverse_pyramid',
+          autoregulation: {
+            enabled: true,
+            mode: 'balanced',
+            weekScaling: true,
+            baseNudge: true
+          },
+          peakAmrap: {
+            enabled: false,
+            slotMode: 'auto'
+          },
+          liftRepPrefs: {
+            deadlift: 'low'
+          },
+          description: '2x/week Squat, Bench & OHP + 1x/week Deadlift hybrid split for April 1RM goals',
+          days: JSON.parse(JSON.stringify(HYBRID_PEAK_DAYS))
         }
       },
       cycle: 1,
@@ -2695,6 +2761,33 @@
               state.routines.default_4day.periodization = 'reverse_pyramid';
             }
           }
+          if (state.routines.hybrid_april_peak && !state.routines.hybrid_april_peak._userCustomizedDays) {
+            state.routines.hybrid_april_peak.days = JSON.parse(JSON.stringify(HYBRID_PEAK_DAYS));
+          }
+          if (!state.routines.hybrid_april_peak && !(state._deletedBuiltinRoutines && state._deletedBuiltinRoutines.hybrid_april_peak)) {
+            state.routines.hybrid_april_peak = {
+              id: 'hybrid_april_peak',
+              name: '4-Day Strength Peak (2x S/B/O)',
+              mechanicPackage: 'silent_rpe_flow',
+              periodization: 'reverse_pyramid',
+              baseWeights: getRoutineBaseWeights(state.routines.default_4day),
+              autoregulation: {
+                enabled: true,
+                mode: 'balanced',
+                weekScaling: true,
+                baseNudge: true
+              },
+              peakAmrap: {
+                enabled: false,
+                slotMode: 'auto'
+              },
+              liftRepPrefs: {
+                deadlift: 'low'
+              },
+              description: '2x/week Squat, Bench & OHP + 1x/week Deadlift hybrid split for April 1RM goals',
+              days: JSON.parse(JSON.stringify(HYBRID_PEAK_DAYS))
+            };
+          }
           Object.values(state.routines).forEach(r => {
             if (!r.periodization) r.periodization = 'wave_3_1';
             r.baseWeights = {
@@ -2768,6 +2861,8 @@
     const EXERCISE_CATALOGUE = [
       { name: 'Close-Grip Barbell Bench Press', pattern: 'push_horiz', equip: 'barbell', step: 2.5, sets: 3, reps: '6–10', rpe: '8–9' },
       { name: 'Wide-Grip Barbell Bench Press', pattern: 'push_horiz', equip: 'barbell', step: 2.5, sets: 3, reps: '6–10', rpe: '8–9' },
+            { name: 'Pause Back Squat (2-Sec)', pattern: 'squat', equip: 'barbell', step: 5, sets: 3, reps: '4–6', rpe: '7.5–8' },
+      { name: 'Paused-at-Chin Overhead Press', pattern: 'push_vert', equip: 'barbell', step: 2.5, sets: 3, reps: '5–8', rpe: '7–7.5' },
       { name: 'Pause Barbell Bench Press', pattern: 'push_horiz', equip: 'barbell', step: 2.5, sets: 3, reps: '4–6', rpe: '8–8.5' },
       { name: 'Floor Press (Barbell)', pattern: 'push_horiz', equip: 'barbell', step: 2.5, sets: 3, reps: '6–8', rpe: '8–9' },
       { name: 'Floor Press (Dumbbell)', pattern: 'push_horiz', equip: 'dumbbell', step: 2.5, sets: 3, reps: '8–12', rpe: '8–9' },
@@ -3264,7 +3359,7 @@
       if (dayObj && Array.isArray(dayObj.exercises)) {
         dayObj.exercises.forEach((rawEx, idx) => {
           const { ex } = getEffectiveExercise(rawEx, state.cycle, state.week, state.day, idx, routine);
-          if (ex && ex.type === 'main' && ex.liftId === liftId) {
+          if (ex && ((ex.type === 'main' && ex.liftId === liftId) || ex.secondaryLiftId === liftId)) {
             const rx = getPrescription(ex, state.cycle, state.week, routine);
             const log = getOrCreateLog(state.cycle, state.week, state.day, idx);
             syncLogWeightsToPrescription(ex, idx, rx, log);
@@ -3306,6 +3401,19 @@
           </div>
         </div>
       `;
+    }
+
+    function getSecondaryLiftWeight(ex, cycle, week, routine = getActiveRoutine()) {
+      if (!ex || !ex.secondaryLiftId || !MAIN_LIFTS[ex.secondaryLiftId]) return null;
+      const lift = MAIN_LIFTS[ex.secondaryLiftId];
+      const periodization = getActivePeriodization(routine);
+      const rawBase = getRoutineLiftBase(ex.secondaryLiftId, routine);
+      const base = getEffectiveWorkingBase(lift, rawBase, periodization);
+      const wave = periodization.getScheme(lift, Number(week));
+      const cycleProg = (Number(cycle) - 1) * lift.cycleStep;
+      const primaryTarget = Math.max(20, +(base + cycleProg + (wave.offset || 0)).toFixed(2));
+      const factor = Number(ex.secondaryLoadFactor) > 0 ? Number(ex.secondaryLoadFactor) : 0.85;
+      return snapWeightToAvailablePlates(primaryTarget * factor, 20);
     }
 
     function getPrescription(ex, cycle, week, routine = getActiveRoutine()) {
@@ -3350,13 +3458,19 @@
       } else {
         const baseSets = ex.sets || 3;
         const sets = isDeload ? Math.max(2, baseSets - 1) : baseSets;
-        return {
+        const secWt = getSecondaryLiftWeight(ex, c, w, routine);
+        const baseSecRx = {
           sets,
           reps: ex.reps || '8–12',
           rpe: isDeload ? '6–7' : (ex.rpe || '8–9'),
-          targetWeight: null,
+          targetWeight: secWt,
+          isSecondaryLift: secWt !== null,
+          secondaryLiftId: ex.secondaryLiftId || null,
           isDeload
         };
+        return secWt !== null && ex.secondaryLiftId
+          ? applyLiftRepPreferenceToRx(ex.secondaryLiftId, baseSecRx, routine)
+          : baseSecRx;
       }
     }
 
@@ -3677,17 +3791,34 @@
         };
       } else {
         const defaultRpe = parseFloat(String(rx.rpe).split(/[–-]/).pop()) || 8;
+        const anyDone = Array.isArray(state.logs[key].sets) && state.logs[key].sets.some(s => s && s.done);
+        if (!anyDone && rx.targetWeight !== null && rx.targetWeight !== undefined) {
+          state.logs[key].weight = rx.targetWeight;
+        }
         const fallbackWt = rx.targetWeight !== null ? rx.targetWeight : (state.logs[key].weight ?? '');
-        state.logs[key].sets = (state.logs[key].sets || []).map((s, sIdx) => ({
-          reps: s && s.reps !== undefined ? s.reps : '',
-          done: !!(s && s.done),
-          weight: (s && s.weight !== '' && s.weight !== undefined)
-            ? s.weight
-            : ((rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined) ? rx.setWeights[sIdx] : fallbackWt),
-          rpe: (s && s.rpe !== '' && s.rpe !== undefined) ? Number(s.rpe) : defaultRpe,
-          autoregNote: (s && s.autoregNote) || '',
-          autoregType: (s && s.autoregType) || ''
-        }));
+        state.logs[key].sets = (state.logs[key].sets || []).map((s, sIdx) => {
+          const isDone = !!(s && s.done);
+          const hasCustomWt = s && s.weight !== '' && s.weight !== undefined && s.weight !== null;
+          const hasAutoreg = !!(s && s.autoregNote);
+          let resolvedWt = fallbackWt;
+          if (isDone || hasAutoreg) {
+            resolvedWt = hasCustomWt ? s.weight : ((rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined) ? rx.setWeights[sIdx] : fallbackWt);
+          } else if (rx.isPyramid && rx.setWeights && rx.setWeights[sIdx] !== undefined) {
+            resolvedWt = rx.setWeights[sIdx];
+          } else if (rx.targetWeight !== null && rx.targetWeight !== undefined) {
+            resolvedWt = rx.targetWeight;
+          } else if (hasCustomWt) {
+            resolvedWt = s.weight;
+          }
+          return {
+            reps: s && s.reps !== undefined ? s.reps : '',
+            done: isDone,
+            weight: resolvedWt,
+            rpe: (s && s.rpe !== '' && s.rpe !== undefined) ? Number(s.rpe) : defaultRpe,
+            autoregNote: (s && s.autoregNote) || '',
+            autoregType: (s && s.autoregType) || ''
+          };
+        });
         if (ex.dropset && state.logs[key].dropWeight === undefined) {
           state.logs[key].dropWeight = ex.dropWeight || '';
           state.logs[key].dropReps = '';
@@ -3937,7 +4068,7 @@
       const repsNum = Number(doneSet.reps) || 0;
       const wtNum = Number(doneSet.weight) || Number(log.weight) || 0;
       const rpeNum = Number(doneSet.rpe) || 8;
-      const step = ex.type === 'main' && MAIN_LIFTS[ex.liftId] ? MAIN_LIFTS[ex.liftId].cycleStep : 2.5;
+      const step = getExerciseStepIncrement(ex);
       const targetRepNum = parseInt(String(rx.reps), 10) || (ex.topRep || 6);
       const minAllowedReps = ex.type === 'main' ? 2 : 5;
 
@@ -6121,6 +6252,10 @@
 
     function deleteRoutine(routineId) {
       if (Object.keys(state.routines).length <= 1) return;
+      if (routineId === 'hybrid_april_peak') {
+        if (!state._deletedBuiltinRoutines) state._deletedBuiltinRoutines = {};
+        state._deletedBuiltinRoutines.hybrid_april_peak = true;
+      }
       delete state.routines[routineId];
       if (state.activeRoutineId === routineId) {
         state.activeRoutineId = Object.keys(state.routines)[0];
